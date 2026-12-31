@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="bawsis-logo-title bawsis-logo-desc">
+  <title id="bawsis-logo-title">BAWSIS — Bangladeshi Academic Women's Society in Sweden</title>
+  <desc id="bawsis-logo-desc">Official circular emblem of the Bangladeshi Academic Women's Society in Sweden featuring a crimson rising sun, silhouettes of academic women with raised arms in solidarity, a gold open book, and green, red, and gold framing.</desc>
+
+  <defs>
+    <!-- Deep emerald green medallion background -->
+    <radialGradient id="green-field" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#0f6443"/>
+      <stop offset="68%" stop-color="#0b4f35"/>
+      <stop offset="100%" stop-color="#073624"/>
+    </radialGradient>
+
+    <!-- Crimson rising sun inspired by Bangladesh flag & reference poster -->
+    <radialGradient id="crimson-sun" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#e0243c"/>
+      <stop offset="70%" stop-color="#c8102e"/>
+      <stop offset="100%" stop-color="#a50d25"/>
+    </radialGradient>
+
+    <!-- Warm academic gold gradient -->
+    <linearGradient id="gold-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2c260"/>
+      <stop offset="50%" stop-color="#c9a227"/>
+      <stop offset="100%" stop-color="#a6831a"/>
+    </linearGradient>
+
+    <!-- Inner medallion clip -->
+    <clipPath id="inner-seal-clip">
+      <circle cx="120" cy="120" r="82"/>
+    </clipPath>
+
+    <!-- Circular text paths for outer crest ring -->
+    <path id="top-arc" d="M 25,120 A 95,95 0 0,1 215,120" fill="none"/>
+    <path id="bottom-arc" d="M 18,120 A 102,102 0 0,0 222,120" fill="none"/>
+  </defs>
+
+  <!-- Outer Emblem Base (provides crisp contrast on both light and dark backgrounds) -->
+  <circle cx="120" cy="120" r="116" fill="#0b4f35" stroke="url(#gold-accent)" stroke-width="4"/>
+  <circle cx="120" cy="120" r="110" fill="none" stroke="#c9a227" stroke-width="1" opacity="0.65"/>
+
+  <!-- Outer Ring Typography -->
+  <text fill="#f5edd6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" font-weight="700" letter-spacing="1.35">
+    <textPath href="#top-arc" startOffset="50%" text-anchor="middle">BANGLADESHI ACADEMIC WOMEN'S</textPath>
+  </text>
+  <text fill="#e2c260" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.6" font-weight="700" letter-spacing="2.2">
+    <textPath href="#bottom-arc" startOffset="50%" text-anchor="middle">SOCIETY IN SWEDEN</textPath>
+  </text>
+
+  <!-- Separating Gold Stars (9 o'clock & 3 o'clock) -->
+  <polygon points="22,115.5 23.3,118.6 26.6,118.8 24,120.9 24.8,124.1 22,122.3 19.2,124.1 20,120.9 17.4,118.8 20.7,118.6" fill="#c9a227"/>
+  <polygon points="218,115.5 219.3,118.6 222.6,118.8 220,120.9 220.8,124.1 218,122.3 215.2,124.1 216,120.9 213.4,118.8 216.7,118.6" fill="#c9a227"/>
+
+  <!-- Inner Medallion -->
+  <g clip-path="url(#inner-seal-clip)">
+    <circle cx="120" cy="120" r="82" fill="url(#green-field)"/>
+
+    <!-- Rising Crimson Sun -->
+    <circle cx="120" cy="102" r="46" fill="url(#crimson-sun)"/>
+    <circle cx="120" cy="102" r="48.5" fill="none" stroke="#c9a227" stroke-width="0.9" opacity="0.45"/>
+
+    <!-- Silhouettes of Empowered Academic Women (inspired by logo-poster-ref.jpeg) -->
+    <g fill="#083d29" stroke="#14734d" stroke-width="0.7" stroke-linejoin="round">
+      <!-- Raised Slender Arms in Solidarity (behind heads, framing the rising sun) -->
+      <!-- Left raised arm & hand -->
+      <path d="
+        M 69,134
+        C 64,121 60,108 59,95
+        L 57.2,87.5 C 56.8,85.8 58.2,84.8 59.4,86.0 L 60.8,89.2
+        L 60.4,83.8 C 60.4,82.2 62.2,82.0 62.6,83.6 L 63.3,88.8
+        L 64.2,84.4 C 64.6,82.9 66.3,83.2 66.2,84.8 L 65.8,90.4
+        L 67.5,87.8 C 68.4,86.7 69.8,87.7 69.0,89.2 L 66.6,95.4
+        C 67.4,106 70.8,117 76,128
+        Z
+      "/>
+      <!-- Center-left raised arm & open hand -->
+      <path d="
+        M 103,130
+        C 99,115 96.5,98 96.5,82
+        L 94.6,73.5 C 94.3,71.8 95.8,71.0 96.8,72.4 L 98.0,76.8
+        L 98.2,69.8 C 98.3,68.2 100.1,68.1 100.4,69.8 L 100.7,76.2
+        L 101.8,70.2 C 102.2,68.6 103.9,69.0 103.8,70.7 L 103.2,77.2
+        L 105.0,73.4 C 105.9,72.0 107.4,73.0 106.5,74.8 L 103.6,82.6
+        C 103.6,96 105.8,111 110,126
+        Z
+      "/>
+      <!-- Center-right raised arm & open hand -->
+      <path d="
+        M 137,130
+        C 141,115 143.5,98 143.5,82
+        L 145.4,73.5 C 145.7,71.8 144.2,71.0 143.2,72.4 L 142.0,76.8
+        L 141.8,69.8 C 141.7,68.2 139.9,68.1 139.6,69.8 L 139.3,76.2
+        L 138.2,70.2 C 137.8,68.6 136.1,69.0 136.2,70.7 L 136.8,77.2
+        L 135.0,73.4 C 134.1,72.0 132.6,73.0 133.5,74.8 L 136.4,82.6
+        C 136.4,96 134.2,111 130,126
+        Z
+      "/>
+      <!-- Right raised arm & hand -->
+      <path d="
+        M 171,134
+        C 176,121 180,108 181,95
+        L 182.8,87.5 C 183.2,85.8 181.8,84.8 180.6,86.0 L 179.2,89.2
+        L 179.6,83.8 C 179.6,82.2 177.8,82.0 177.4,83.6 L 176.7,88.8
+        L 175.8,84.4 C 175.4,82.9 173.7,83.2 173.8,84.8 L 174.2,90.4
+        L 172.5,87.8 C 171.6,86.7 170.2,87.7 171.0,89.2 L 173.4,95.4
+        C 172.6,106 169.2,117 164,128
+        Z
+      "/>
+
+      <!-- Left Woman (profile facing right with flowing hair) -->
+      <path d="
+        M 54,152
+        C 57,138 64,129 74,126
+        C 75,123 76,120 75,117
+        C 71,113 70,106 73,100
+        C 76,94 84,93 90,97
+        C 93,99 94.5,103 94.5,106.5
+        C 96,108.5 96.5,109.5 95.5,111
+        C 94.8,112 94.5,113.5 94.5,115
+        C 94,117.5 92,119 89.5,119.5
+        C 89,122 89.5,124.5 92,126.5
+        C 98,130 102,138 103,152
+        Z
+      "/>
+
+      <!-- Right Woman (graceful hijab profile facing left) -->
+      <path d="
+        M 186,152
+        C 183,138 176,129 166,126
+        C 167,121 168,114 166,107
+        C 164,98 157,93 149.5,95
+        C 145,96.5 143,100.5 143,105.5
+        C 141.6,107.8 141.2,109 142.2,110.5
+        C 143,111.8 143.2,113.5 143.5,115
+        C 144.2,117.8 146.5,119.2 149,119.8
+        C 148,122.5 146.5,125 144,127
+        C 138,131 136,139 135,152
+        Z
+      "/>
+
+      <!-- Center Academic Woman (poised profile with sleek bun) -->
+      <path d="
+        M 94,152
+        C 96,136 102,127 111,124
+        C 113,121.5 113.5,119 112.5,116
+        C 109.5,113 108.5,107.5 109.5,102
+        C 106.5,100.5 105.5,97 107.5,94.5
+        C 109,92.5 111.5,92.5 113,94
+        C 115.5,90.5 121.5,89.5 126,92
+        C 130,94.2 131.5,98.5 131,103.5
+        C 132.5,105.8 132.8,107 131.8,108.4
+        C 131,109.6 130.8,111.4 130.5,113
+        C 129.8,115.8 127.6,117.5 125.2,118
+        C 125,120.5 125.8,122.5 128.5,124.2
+        C 137.5,127.5 143.5,136.5 146,152
+        Z
+      "/>
+    </g>
+
+    <!-- Subtle Gold Hijab & Academic Highlight Arcs -->
+    <path d="M 149,120 C 154,124 161,125 166,122" fill="none" stroke="#c9a227" stroke-width="0.9" stroke-linecap="round" opacity="0.65"/>
+
+    <!-- Gold Open Academic Book at Base of Silhouettes -->
+    <g fill="url(#gold-accent)">
+      <!-- Left page -->
+      <path d="M 119,141 C 110,138 99,138 90,142 L 90,147.5 C 99,144 110,144 119,147 Z"/>
+      <!-- Right page -->
+      <path d="M 121,141 C 130,138 141,138 150,142 L 150,147.5 C 141,144 130,144 121,147 Z"/>
+      <!-- Center spine accent -->
+      <circle cx="120" cy="145" r="2.1" fill="#f5edd6"/>
+    </g>
+
+    <!-- Lower Base Band for Crisp BAWSIS Wordmark -->
+    <rect x="36" y="153" width="168" height="52" fill="#073624"/>
+    <line x1="48" y1="153" x2="192" y2="153" stroke="url(#gold-accent)" stroke-width="1.6"/>
+
+    <!-- Bold BAWSIS Wordmark -->
+    <text x="120" y="177" text-anchor="middle" fill="#f5edd6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="2.6">BAWSIS</text>
+    <!-- Subtle Gold Underline Accent -->
+    <line x1="94" y1="184" x2="146" y2="184" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Crisp Inner Medallion Gold Ring -->
+  <circle cx="120" cy="120" r="82" fill="none" stroke="url(#gold-accent)" stroke-width="2.2"/>
+</svg>
