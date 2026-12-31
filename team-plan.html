@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAWSIS — Team Plan</title>
+  <style>
+    :root {
+      --color-bg: #f6f5f0;
+      --color-surface: #ffffff;
+      --color-surface-alt: #eef3f0;
+      --color-primary: #0b4f35;
+      --color-primary-dark: #073825;
+      --color-accent-red: #c8102e;
+      --color-accent-gold: #c9a227;
+      --color-text: #18221e;
+      --color-text-inverse: #ffffff;
+      --color-text-inverse-muted: rgba(255, 255, 255, 0.85);
+      --color-badge-bg: rgba(255, 255, 255, 0.14);
+      --color-badge-border: rgba(255, 255, 255, 0.25);
+      --color-muted: #55645e;
+      --color-border: #d7dfd9;
+      --color-code-bg: #141c19;
+      --color-code-text: #e6efe9;
+
+      --member-1: #0b4f35;
+      --member-2: #1d5c8c;
+      --member-3: #8c4a1d;
+      --member-4: #6a2c70;
+      --phase-core: #2c3e50;
+      --phase-qa: #c8102e;
+
+      --container-max: 1180px;
+      --radius-xs: 4px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --space-2xs: 4px;
+      --space-xs: 6px;
+      --space-sm: 12px;
+      --space-md: 20px;
+      --space-lg: 32px;
+      --shadow-sm: 0 2px 8px rgba(11, 79, 53, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 79, 53, 0.1);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.55;
+      padding: var(--space-lg) var(--space-md);
+    }
+
+    .container {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+      color: var(--color-text-inverse);
+      padding: var(--space-lg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: 4px solid var(--color-accent-gold);
+    }
+
+    .hero h1 { font-size: 1.65rem; font-weight: 700; }
+    .hero p { color: var(--color-text-inverse-muted); margin-top: var(--space-2xs); font-size: 0.95rem; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+    .badge {
+      background: var(--color-badge-bg);
+      border: 1px solid var(--color-badge-border);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    section.card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .section-sub {
+      color: var(--color-muted);
+      font-size: 0.92rem;
+      margin-bottom: var(--space-md);
+    }
+
+    .gantt-wrap { overflow-x: auto; }
+    .gantt-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .gantt-table th, .gantt-table td {
+      border: 1px solid var(--color-border);
+      padding: 10px 8px;
+      text-align: left;
+    }
+
+    .gantt-table th {
+      background: var(--color-surface-alt);
+      color: var(--color-primary);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .gantt-table th:first-child,
+    .gantt-table th:nth-child(2) { text-align: left; }
+
+    .gantt-bar-cell { padding: var(--space-xs) var(--space-2xs) !important; position: relative; }
+    .gantt-bar {
+      height: 22px;
+      border-radius: var(--radius-sm);
+      color: var(--color-text-inverse);
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      padding: 0 var(--space-xs);
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .member-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .member-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-xs);
+    }
+
+    .member-tag {
+      display: inline-block;
+      color: var(--color-text-inverse);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: var(--space-xs);
+    }
+
+    .member-card h3 { font-size: 1.05rem; }
+
+    .meta-line {
+      font-size: 0.82rem;
+      color: var(--color-muted);
+      font-family: var(--font-mono);
+      background: var(--color-surface-alt);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      word-break: break-word;
+    }
+
+    .prompt-box {
+      background: var(--color-code-bg);
+      color: var(--color-code-text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: var(--space-sm);
+      border-radius: var(--radius-sm);
+      white-space: pre-wrap;
+      max-height: 230px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    .btn {
+      border: none;
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover { background: var(--color-primary-dark); }
+    .btn.copied { background: var(--color-accent-gold); color: var(--color-text); }
+
+    .rules-list {
+      display: grid;
+      gap: var(--space-xs);
+      padding-left: var(--space-md);
+      font-size: 0.92rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background: var(--color-surface-alt);
+      padding: 2px var(--space-xs);
+      border-radius: var(--radius-xs);
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <h1 id="project-title"></h1>
+        <p id="project-subtitle"></p>
+      </div>
+      <div class="badge-row" id="hero-badges"></div>
+    </header>
+
+    <section class="card">
+      <h2 class="section-title" id="gantt-title"></h2>
+      <p class="section-sub" id="gantt-sub"></p>
+      <div class="gantt-wrap">
+        <table class="gantt-table">
+          <thead id="gantt-head"></thead>
+          <tbody id="gantt-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title" id="team-title"></h2>
+      <p class="section-sub" id="team-sub"></p>
+      <div class="team-grid" id="team-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title" id="critic-title"></h2>
+      <ul class="rules-list" id="critic-rules"></ul>
+    </section>
+  </div>
+
+  <script>
+    const CORE_FILES = ["css/variables.css", "js/config.js", "index.html"];
+    const WORKSPACE_ROOT = "d:\\Project\\WEB";
+    const WORKTREE_ROOT = "d:\\Project\\WEB-worktrees";
+
+    const MEMBERS = [
+      {
+        id: 1,
+        name: "Member 1 — Brand, SVG Logo & Hero",
+        color: "var(--member-1)",
+        branch: "feature/brand-hero",
+        worktree: `${WORKTREE_ROOT}\\member-1`,
+        ownedFiles: ["assets/branding/logo.svg", "css/header-hero.css", "js/header-hero.js"],
+        goal: "Design a clean, formal SVG logo for BAWSIS (green/red/gold, no watermarks) and build the responsive Navbar + Hero into #site-header and #hero using window.SITE_CONFIG and var(--*) tokens.",
+        commitMsg: "feat(brand-hero): add BAWSIS SVG logo, navbar, and hero"
+      },
+      {
+        id: 2,
+        name: "Member 2 — About, Mission & Expansion",
+        color: "var(--member-2)",
+        branch: "feature/about-roadmap",
+        worktree: `${WORKTREE_ROOT}\\member-2`,
+        ownedFiles: ["css/about-roadmap.css", "js/about-roadmap.js"],
+        goal: "Render the About & Mission credibility section into #about and Future Expansion cards into #future-roadmap from window.SITE_CONFIG.about and window.SITE_CONFIG.roadmap using var(--*) tokens only.",
+        commitMsg: "feat(about-roadmap): add mission and future expansion sections"
+      },
+      {
+        id: 3,
+        name: "Member 3 — 1st Anniversary Showcase",
+        color: "var(--member-3)",
+        branch: "feature/activities-showcase",
+        worktree: `${WORKTREE_ROOT}\\member-3`,
+        ownedFiles: ["css/activities.css", "js/activities.js"],
+        goal: "Render the 1st Anniversary 2026 photo lightbox and video gallery into #activities from window.SITE_CONFIG.activities (read-only media in assets/events/anniversary-2026/) using var(--*) tokens only.",
+        commitMsg: "feat(activities): add 1st Anniversary 2026 photo and video showcase"
+      },
+      {
+        id: 4,
+        name: "Member 4 — Footer, QR Code & Vercel",
+        color: "var(--member-4)",
+        branch: "feature/footer-qr-deploy",
+        worktree: `${WORKTREE_ROOT}\\member-4`,
+        ownedFiles: ["css/footer-qr.css", "js/footer-qr.js", "vercel.json"],
+        goal: "Render Contact & Social Footer into #site-footer from window.SITE_CONFIG.contact, plus a live QR Code card (encoding window.SITE_CONFIG.siteUrl || window.location.href) with Download PNG button and vercel.json.",
+        commitMsg: "feat(footer-qr): add contact footer, QR generator, and Vercel config"
+      }
+    ];
+
+    function buildPrompt(m) {
+      const filesList = m.ownedFiles.join(", ");
+      const gitAddFiles = m.ownedFiles.join(" ");
+      return `You are ${m.name}.
+Preflight: Ensure ${WORKSPACE_ROOT} is initialized on 'main' with 'origin' set, then work in an isolated worktree so simultaneous members never collide.
+1. Run in PowerShell (one line at a time, no '&&'):
+   git -C "${WORKSPACE_ROOT}" fetch origin main
+   git -C "${WORKSPACE_ROOT}" worktree add -b ${m.branch} "${m.worktree}" origin/main
+   Set-Location "${m.worktree}"
+2. ONLY create/edit: ${filesList}. Do NOT edit ${CORE_FILES.join(", ")} or any other member's files.
+3. Task: ${m.goal}
+4. Zero hardcoding: use var(--*) from css/variables.css and data from window.SITE_CONFIG.
+5. Verify in browser at mobile (375px) and desktop (1280px).
+6. Push branch to GitHub (one line at a time):
+   git add ${gitAddFiles}
+   git commit -m "${m.commitMsg}"
+   git push -u origin ${m.branch}`;
+    }
+
+    const TEAM_PLAN = {
+      pageTitle: "BAWSIS — Team Plan, Gantt Chart & Copy-Paste Prompts",
+      title: "BAWSIS — 4-Member Parallel Build & Gantt Plan",
+      subtitle: "Bangladeshi Academic Women's Society in Sweden • Official Front-Page Website + 1st Anniversary Showcase + QR + Vercel",
+      badges: ["4 Team Members", "Isolated Git Worktrees", "CSS & JS Variables Only", "GitHub Auto-Push"],
+      labels: {
+        ganttTitle: "1. Conflict-Free Gantt Chart (10-Day Parallel Plan)",
+        ganttSub: "Phase 0 locks shared variables, index.html, and the GitHub repo first. Then all 4 members work simultaneously in separate git worktrees and separate files.",
+        teamTitle: "2. Simultaneous Team Prompts (Copy & Paste Blindly)",
+        teamSub: "Each prompt uses an isolated git worktree, lists exact owned files, enforces zero hardcoding, and uses PowerShell-safe git commands.",
+        criticTitle: "3. Critic Verification Rules (Before Merging to main)",
+        copyBtn: "Copy Prompt",
+        copiedBtn: "Copied!",
+        ownsPrefix: "Owns: ",
+        copyResetMs: 1500
+      },
+      totalDays: 10,
+      ganttRows: [
+        { owner: "Phase 0: Lead / Shared Setup", files: CORE_FILES.join(", "), start: 1, span: 2, color: "var(--phase-core)", label: "Shared Core + Repo" },
+        ...MEMBERS.map(m => ({
+          owner: m.name,
+          files: m.ownedFiles.join(", "),
+          start: 3, span: 4, color: m.color, label: m.branch.replace("feature/", "")
+        })),
+        { owner: "Phase 5: Critic & Merge", files: "All branches -> main", start: 7, span: 2, color: "var(--phase-qa)", label: "Critic QA + Merge" },
+        { owner: "Phase 6: Live Launch", files: "Vercel + QR Verification", start: 9, span: 2, color: "var(--phase-core)", label: "Deploy & Verify" }
+      ],
+      criticRules: [
+        "No member edits another member's files—each worktree/branch touches only its assigned CSS/JS/SVG files.",
+        "Zero hardcoded colors, fonts, or text: all styles read from css/variables.css and all content reads from js/config.js.",
+        "All 8 photos and 2 videos under assets/events/anniversary-2026/ must load with zero 404 console errors.",
+        "Mobile viewport (375px) must have zero horizontal overflow and readable typography.",
+        "QR code must dynamically encode the live deployed URL and download cleanly."
+      ]
+    };
+
+    document.title = TEAM_PLAN.pageTitle;
+    document.getElementById("project-title").textContent = TEAM_PLAN.title;
+    document.getElementById("project-subtitle").textContent = TEAM_PLAN.subtitle;
+    document.getElementById("gantt-title").textContent = TEAM_PLAN.labels.ganttTitle;
+    document.getElementById("gantt-sub").textContent = TEAM_PLAN.labels.ganttSub;
+    document.getElementById("team-title").textContent = TEAM_PLAN.labels.teamTitle;
+    document.getElementById("team-sub").textContent = TEAM_PLAN.labels.teamSub;
+    document.getElementById("critic-title").textContent = TEAM_PLAN.labels.criticTitle;
+
+    const badgesEl = document.getElementById("hero-badges");
+    TEAM_PLAN.badges.forEach(b => {
+      const span = document.createElement("span");
+      span.className = "badge";
+      span.textContent = b;
+      badgesEl.appendChild(span);
+    });
+
+    const ganttHead = document.getElementById("gantt-head");
+    const headRow = document.createElement("tr");
+    ["Track / Owner", "Owned Files"].forEach((col, i) => {
+      const th = document.createElement("th");
+      th.style.width = i === 0 ? "22%" : "24%";
+      th.textContent = col;
+      headRow.appendChild(th);
+    });
+    for (let d = 1; d <= TEAM_PLAN.totalDays; d++) {
+      const th = document.createElement("th");
+      th.textContent = `D${d}`;
+      headRow.appendChild(th);
+    }
+    ganttHead.appendChild(headRow);
+
+    const ganttBody = document.getElementById("gantt-body");
+    TEAM_PLAN.ganttRows.forEach(row => {
+      const tr = document.createElement("tr");
+      const tdOwner = document.createElement("td");
+      tdOwner.innerHTML = `<strong>${row.owner}</strong>`;
+      const tdFiles = document.createElement("td");
+      tdFiles.innerHTML = `<code>${row.files}</code>`;
+      tr.appendChild(tdOwner);
+      tr.appendChild(tdFiles);
+
+      for (let d = 1; d <= TEAM_PLAN.totalDays; d++) {
+        if (d === row.start) {
+          const td = document.createElement("td");
+          td.colSpan = row.span;
+          td.className = "gantt-bar-cell";
+          td.innerHTML = `<div class="gantt-bar" style="background:${row.color}">${row.label}</div>`;
+          tr.appendChild(td);
+        } else if (d < row.start || d >= row.start + row.span) {
+          tr.appendChild(document.createElement("td"));
+        }
+      }
+      ganttBody.appendChild(tr);
+    });
+
+    const teamGrid = document.getElementById("team-grid");
+    MEMBERS.forEach(m => {
+      const promptText = buildPrompt(m);
+      const card = document.createElement("article");
+      card.className = "member-card";
+      card.innerHTML = `
+        <div class="member-header">
+          <div>
+            <span class="member-tag" style="background:${m.color}">${m.branch}</span>
+            <h3>${m.name}</h3>
+          </div>
+          <button class="btn" data-member="${m.id}">${TEAM_PLAN.labels.copyBtn}</button>
+        </div>
+        <div class="meta-line">${TEAM_PLAN.labels.ownsPrefix}${m.ownedFiles.join(", ")}</div>
+        <pre class="prompt-box"></pre>
+      `;
+      card.querySelector(".prompt-box").textContent = promptText;
+      const btn = card.querySelector("button");
+      btn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(promptText);
+        btn.textContent = TEAM_PLAN.labels.copiedBtn;
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = TEAM_PLAN.labels.copyBtn;
+          btn.classList.remove("copied");
+        }, TEAM_PLAN.labels.copyResetMs);
+      });
+      teamGrid.appendChild(card);
+    });
+
+    const rulesEl = document.getElementById("critic-rules");
+    TEAM_PLAN.criticRules.forEach(r => {
+      const li = document.createElement("li");
+      li.textContent = r;
+      rulesEl.appendChild(li);
+    });
+  </script>
+</body>
+</html>

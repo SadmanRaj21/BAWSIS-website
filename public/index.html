@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAWSIS — Team Mission Control</title>
+  <style>
+    :root {
+      --bg: #0e1412;
+      --surface: #151e1b;
+      --surface-2: #1c2823;
+      --border: #2a3a33;
+      --text: #e8efe9;
+      --muted: #93a69c;
+      --primary: #158057;
+      --primary-hi: #1fa370;
+      --gold: #d4aa2a;
+      --red: #d9384a;
+      --blue: #3a86c8;
+      --amber: #c97a2b;
+      --radius: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; }
+    .app { max-width: 1320px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+    .app > * { min-width: 0; }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0b4f35 0%, #073222 100%);
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .topbar h1 { font-size: 1.35rem; font-weight: 700; }
+    .topbar p { font-size: 0.86rem; color: #cce0d5; margin-top: 2px; }
+    .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pill {
+      font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    }
+    select, input[type="text"], textarea {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 10px; font-family: inherit; font-size: 0.85rem;
+    }
+    button {
+      background: var(--primary); color: #fff; border: none; border-radius: 6px;
+      padding: 7px 13px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: var(--primary-hi); }
+    button.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    button.secondary:hover { border-color: var(--primary-hi); }
+    button.danger { background: var(--red); }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px;
+    }
+    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.45rem; font-weight: 700; margin-top: 2px; }
+
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary-hi); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    /* Filters & Task Grid */
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+    .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .task-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; cursor: pointer; display: grid; gap: 8px; transition: border-color 0.15s;
+    }
+    .task-card:hover { border-color: var(--primary-hi); }
+    .task-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .task-id { font-family: var(--mono); font-size: 0.78rem; color: var(--gold); font-weight: 700; }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .st-todo { background: #2c3532; color: #c4d0ca; }
+    .st-in_progress { background: #1e4266; color: #9fd0ff; }
+    .st-review { background: #593d16; color: #ffd480; }
+    .st-done { background: #134d34; color: #8ff0c2; }
+    .crit-tag { background: rgba(217, 56, 74, 0.2); color: #ff8e9b; border: 1px solid var(--red); }
+    .task-title { font-size: 0.96rem; font-weight: 600; }
+    .task-meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+    /* Matrix & Tables */
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: var(--gold); font-weight: 700; }
+    .mini-task {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 8px; margin-bottom: 6px; cursor: pointer; font-size: 0.8rem;
+    }
+    .mini-task:hover { border-color: var(--primary-hi); }
+
+    /* SVG DAG */
+    .dag-wrap { overflow-x: auto; max-width: 100%; background: #0b100e; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; }
+    svg.dag text { font-family: var(--font); fill: var(--text); user-select: none; }
+    .dag-node { cursor: pointer; transition: opacity 0.15s; }
+    .dag-edge { fill: none; stroke: #4c6459; stroke-width: 2; transition: stroke 0.15s, opacity 0.15s; }
+    .dag-edge.soft { stroke-dasharray: 5 4; }
+    .dag-dim { opacity: 0.2; }
+    .dag-edge.hi { stroke: var(--gold); stroke-width: 2.8; opacity: 1; }
+
+    /* Gantt */
+    .gantt-bar {
+      height: 22px; border-radius: 5px; font-size: 0.74rem; font-weight: 700; color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 0 6px; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Code / Prompts */
+    pre.code {
+      background: #0a0f0d; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap;
+      overflow-x: auto; color: #d6e6dc;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px;
+      display: grid; gap: 14px;
+    }
+    .step-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.88rem; margin-bottom: 6px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1 id="proj-title">BAWSIS — Team Mission Control</h1>
+        <p id="proj-sub">Loading plan...</p>
+      </div>
+      <div class="top-controls">
+        <span class="pill" id="storage-pill">Storage: checking...</span>
+        <label style="font-size:0.82rem;">Actor:
+          <select id="actor-select">
+            <option value="Raj">Raj (Lead)</option>
+            <option value="A">Member A</option>
+            <option value="B">Member B</option>
+          </select>
+        </label>
+        <button class="secondary" id="refresh-btn">Sync</button>
+      </div>
+    </header>
+
+    <section class="stats" id="stats-row"></section>
+
+    <nav class="tabs" id="tab-bar">
+      <button class="tab-btn active" data-tab="board">1. Task Board</button>
+      <button class="tab-btn" data-tab="matrix">2. Phase × Member Matrix</button>
+      <button class="tab-btn" data-tab="dag">3. Dependency DAG</button>
+      <button class="tab-btn" data-tab="gantt">4. Gantt Chart</button>
+      <button class="tab-btn" data-tab="checkpoints">5. Checkpoints & Rules</button>
+      <button class="tab-btn" data-tab="guide">6. Contracts & Meta-Prompts</button>
+      <button class="tab-btn" data-tab="activity">7. Live Activity Log</button>
+    </nav>
+
+    <section id="tab-board" class="panel active card">
+      <div class="filters">
+        <select id="f-member"><option value="all">All Members</option></select>
+        <select id="f-phase"><option value="all">All Phases</option></select>
+        <select id="f-status">
+          <option value="all">All Statuses</option>
+          <option value="todo">Todo</option>
+          <option value="in_progress">In Progress</option>
+          <option value="review">In Review</option>
+          <option value="done">Done</option>
+        </select>
+        <label style="font-size:0.84rem; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="f-crit" /> Critical Path Only
+        </label>
+      </div>
+      <div class="task-grid" id="task-grid"></div>
+    </section>
+
+    <section id="tab-matrix" class="panel card">
+      <div class="table-wrap"><table id="matrix-table"></table></div>
+    </section>
+
+    <section id="tab-dag" class="panel card">
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+        Hover any node to highlight its upstream blockers & downstream dependents. Solid = hard dependency (<code>needs</code>); dashed = soft dependency (<code>soft</code>). Click any node to inspect.
+      </p>
+      <div class="dag-wrap"><svg id="dag-svg" class="dag"></svg></div>
+    </section>
+
+    <section id="tab-gantt" class="panel card">
+      <div class="row-between" style="margin-bottom:12px;">
+        <span style="font-size:0.88rem; color:var(--muted);">10-Day Dependency-Aware Schedule</span>
+        <select id="gantt-group">
+          <option value="phase">Group by Phase</option>
+          <option value="member">Group by Member</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table id="gantt-table"></table></div>
+    </section>
+
+    <section id="tab-checkpoints" class="panel card">
+      <div class="grid-2" id="checkpoints-grid"></div>
+      <h3 style="margin:18px 0 10px; color:var(--gold);">Shared Environment & Guardrail Rules</h3>
+      <ul id="rules-list" style="padding-left:20px; display:grid; gap:6px; font-size:0.9rem;"></ul>
+    </section>
+
+    <section id="tab-guide" class="panel card">
+      <div id="meta-prompts-list" style="display:grid; gap:14px;"></div>
+    </section>
+
+    <section id="tab-activity" class="panel card">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3>Live Activity Log</h3>
+        <button class="danger" id="reset-btn">Reset State (Lead Only)</button>
+      </div>
+      <div class="table-wrap"><table id="activity-table"></table></div>
+    </section>
+  </div>
+
+  <!-- Task Inspector Modal -->
+  <div class="modal-backdrop" id="modal-bg">
+    <div class="modal">
+      <div class="row-between">
+        <div>
+          <span class="task-id" id="m-id"></span>
+          <h2 id="m-title" style="font-size:1.15rem;"></h2>
+        </div>
+        <button class="secondary" id="m-close">Close</button>
+      </div>
+      <div class="row-between" style="font-size:0.84rem; color:var(--muted);">
+        <span id="m-meta"></span>
+        <label>Status:
+          <select id="m-status">
+            <option value="todo">Todo</option>
+            <option value="in_progress">In Progress</option>
+            <option value="review">In Review</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+      </div>
+      <div>
+        <strong style="font-size:0.86rem; color:var(--gold);">Steps</strong>
+        <div id="m-steps" style="margin-top:6px;"></div>
+      </div>
+      <div style="font-size:0.85rem;">
+        <strong style="color:var(--gold);">Acceptance Criteria:</strong>
+        <p id="m-expect" style="color:var(--muted); margin-top:2px;"></p>
+      </div>
+      <div>
+        <div class="row-between" style="margin-bottom:6px;">
+          <strong style="font-size:0.86rem; color:var(--gold);">AI Coding Prompt</strong>
+          <button id="m-copy-prompt">Copy Prompt</button>
+        </div>
+        <pre class="code" id="m-prompt"></pre>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:12px; display:grid; gap:8px;">
+        <strong style="font-size:0.86rem; color:var(--gold);">Proof-of-Work & Lead Verification</strong>
+        <input type="text" id="m-proof-url" placeholder="PROOF_URL (branch, preview URL, or screenshot path)" />
+        <textarea id="m-proof-note" rows="2" placeholder="PROOF_NOTE (verified checks & viewport notes)"></textarea>
+        <div class="row-between">
+          <button id="m-submit-proof">Submit Proof</button>
+          <button id="m-verify" style="background:var(--gold); color:#111;">Lead Verify & Mark Done</button>
+        </div>
+        <span id="m-verified-badge" style="font-size:0.82rem; color:var(--muted);"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let PLAN = null;
+    let STATE = { tasks: {}, activity: [] };
+    let API_MODE = "api";
+    let ACTIVE_TASK_ID = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function getTaskState(tid) {
+      return STATE.tasks[tid] || { status: "todo", steps: [], proof_url: "", proof_note: "", verified: false };
+    }
+
+    async function apiCall(path, options) {
+      try {
+        const res = await fetch(path, options);
+        if (!res.ok) throw new Error(await res.text());
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function syncState() {
+      const health = await apiCall("/api/health");
+      if (health && health.status === "ok") {
+        API_MODE = "api";
+        el("storage-pill").textContent = `Storage: ${health.storage}`;
+        const st = await apiCall("/api/state");
+        if (st) STATE = st;
+      } else {
+        API_MODE = "local";
+        el("storage-pill").textContent = "Storage: localStorage (offline)";
+        const saved = localStorage.getItem("bawsis_mc_state");
+        if (saved) STATE = JSON.parse(saved);
+      }
+      renderAll();
+    }
+
+    async function dispatchAction(type, taskId, payload = {}) {
+      const actor = el("actor-select").value;
+      if (API_MODE === "api") {
+        const res = await apiCall("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, actor, task_id: taskId, payload })
+        });
+        if (res && res.ok) {
+          STATE = res.state;
+          renderAll();
+          if (ACTIVE_TASK_ID === taskId) openModal(taskId);
+          return;
+        }
+      }
+      // Local fallback
+      if (type === "reset_demo" && actor === "Raj") {
+        STATE = { tasks: {}, activity: [] };
+      } else if (taskId) {
+        const t = getTaskState(taskId);
+        if (type === "set_status") t.status = payload.status;
+        if (type === "toggle_step") { t.steps[payload.index] = payload.done; }
+        if (type === "submit_proof") {
+          t.proof_url = payload.proof_url; t.proof_note = payload.proof_note;
+          if (t.status === "todo" || t.status === "in_progress") t.status = "review";
+        }
+        if (type === "verify_task" && actor === "Raj") { t.verified = true; t.status = "done"; }
+        STATE.tasks[taskId] = t;
+      }
+      STATE.activity.unshift({ ts: new Date().toISOString().slice(0, 19) + "Z", actor, action: type, task_id: taskId || "-", detail: JSON.stringify(payload) });
+      localStorage.setItem("bawsis_mc_state", JSON.stringify(STATE));
+      renderAll();
+      if (ACTIVE_TASK_ID === taskId) openModal(taskId);
+    }
+
+    function renderStats() {
+      const total = PLAN.tasks.length;
+      const done = PLAN.tasks.filter(t => getTaskState(t.id).status === "done").length;
+      const crit = PLAN.tasks.filter(t => t.crit).length;
+      const verified = PLAN.tasks.filter(t => getTaskState(t.id).verified).length;
+      el("stats-row").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total Tasks</div><div class="stat-val">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-val">${done} / ${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Lead Verified</div><div class="stat-val">${verified}</div></div>
+        <div class="stat-card"><div class="stat-label">Critical Path</div><div class="stat-val">${crit} tasks</div></div>
+      `;
+    }
+
+    function renderBoard() {
+      const fm = el("f-member").value;
+      const fp = el("f-phase").value;
+      const fs = el("f-status").value;
+      const fc = el("f-crit").checked;
+      const list = PLAN.tasks.filter(t => {
+        const st = getTaskState(t.id).status;
+        if (fm !== "all" && t.owner !== fm) return false;
+        if (fp !== "all" && String(t.phase) !== fp) return false;
+        if (fs !== "all" && st !== fs) return false;
+        if (fc && !t.crit) return false;
+        return true;
+      });
+      el("task-grid").innerHTML = list.map(t => {
+        const st = getTaskState(t.id);
+        return `
+          <article class="task-card" onclick="openModal('${t.id}')">
+            <div class="task-top">
+              <span class="task-id">${t.id}</span>
+              <div style="display:flex; gap:6px;">
+                ${t.crit ? '<span class="badge crit-tag">CRIT</span>' : ''}
+                <span class="badge st-${st.status}">${st.status.replace('_',' ')}</span>
+              </div>
+            </div>
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">
+              <span>Owner: <strong>${t.owner}</strong> • Phase ${t.phase}</span>
+              <span>${st.verified ? '✔ Verified' : `Needs: ${t.needs.length}`}</span>
+            </div>
+          </article>`;
+      }).join("") || "<p style='color:var(--muted)'>No tasks match current filters.</p>";
+    }
+
+    function renderMatrix() {
+      const members = PLAN.meta.members;
+      let html = `<thead><tr><th>Phase</th>${members.map(m => `<th>${m.name} (${m.id})</th>`).join("")}</tr></thead><tbody>`;
+      PLAN.meta.phases.forEach(p => {
+        html += `<tr><td><strong>${p.name}</strong><br><small style="color:var(--muted)">${p.days}</small></td>`;
+        members.forEach(m => {
+          const cellTasks = PLAN.tasks.filter(t => t.phase === p.id && t.owner === m.id);
+          html += `<td>${cellTasks.map(t => {
+            const st = getTaskState(t.id).status;
+            return `<div class="mini-task" onclick="openModal('${t.id}')">
+              <span class="task-id">${t.id}</span> <span class="badge st-${st}">${st}</span><br>${t.title}
+            </div>`;
+          }).join("") || '<span style="color:var(--muted); font-size:0.78rem;">—</span>'}</td>`;
+        });
+        html += "</tr>";
+      });
+      el("matrix-table").innerHTML = html + "</tbody>";
+    }
+
+    function renderDAG() {
+      const svg = el("dag-svg");
+      const phases = PLAN.meta.phases;
+      const colW = 245, rowH = 92, padX = 20, padY = 40;
+      const pos = {};
+      let maxRows = 1;
+      phases.forEach((p, cIdx) => {
+        const pt = PLAN.tasks.filter(t => t.phase === p.id);
+        maxRows = Math.max(maxRows, pt.length);
+        pt.forEach((t, rIdx) => {
+          pos[t.id] = { x: padX + cIdx * colW, y: padY + rIdx * rowH, w: 195, h: 64 };
+        });
+      });
+      const width = padX * 2 + phases.length * colW;
+      const height = padY + maxRows * rowH + 20;
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", height);
+
+      let out = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6b887a"/></marker></defs>`;
+      phases.forEach((p, i) => {
+        out += `<text x="${padX + i * colW}" y="22" font-size="12" font-weight="700" fill="#d4aa2a">${p.name}</text>`;
+      });
+      PLAN.tasks.forEach(t => {
+        const b = pos[t.id];
+        [["needs", false], ["soft", true]].forEach(([kind, isSoft]) => {
+          (t[kind] || []).forEach(dep => {
+            const a = pos[dep];
+            if (!a) return;
+            const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+            const mx = (x1 + x2) / 2;
+            out += `<path class="dag-edge ${isSoft ? 'soft' : ''}" data-from="${dep}" data-to="${t.id}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" marker-end="url(#arr)"/>`;
+          });
+        });
+      });
+      PLAN.tasks.forEach(t => {
+        const p = pos[t.id];
+        const st = getTaskState(t.id).status;
+        const stroke = t.crit ? "#d9384a" : "#2a3a33";
+        out += `<g class="dag-node" data-id="${t.id}" onclick="openModal('${t.id}')">
+          <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8" fill="#1c2823" stroke="${stroke}" stroke-width="${t.crit ? 2 : 1.2}"/>
+          <text x="${p.x + 10}" y="${p.y + 20}" font-size="11" font-weight="700" fill="#d4aa2a">${t.id} (${t.owner})</text>
+          <text x="${p.x + 10}" y="${p.y + 38}" font-size="11">${t.title.slice(0, 26)}${t.title.length > 26 ? '…' : ''}</text>
+          <text x="${p.x + 10}" y="${p.y + 54}" font-size="10" fill="#93a69c">${st.toUpperCase()}</text>
+        </g>`;
+      });
+      svg.innerHTML = out;
+
+      const nodes = svg.querySelectorAll(".dag-node");
+      const edges = svg.querySelectorAll(".dag-edge");
+      nodes.forEach(n => {
+        n.addEventListener("mouseenter", () => {
+          const id = n.dataset.id;
+          const related = new Set([id]);
+          const walkUp = (x) => PLAN.tasks.find(k => k.id === x)?.needs.concat(PLAN.tasks.find(k => k.id === x)?.soft || []).forEach(d => { if (!related.has(d)) { related.add(d); walkUp(d); } });
+          const walkDown = (x) => PLAN.tasks.filter(k => k.needs.includes(x) || k.soft.includes(x)).forEach(k => { if (!related.has(k.id)) { related.add(k.id); walkDown(k.id); } });
+          walkUp(id); walkDown(id);
+          nodes.forEach(m => m.classList.toggle("dag-dim", !related.has(m.dataset.id)));
+          edges.forEach(e => {
+            const hit = related.has(e.dataset.from) && related.has(e.dataset.to);
+            e.classList.toggle("hi", hit);
+            e.classList.toggle("dag-dim", !hit);
+          });
+        });
+        n.addEventListener("mouseleave", () => {
+          nodes.forEach(m => m.classList.remove("dag-dim"));
+          edges.forEach(e => e.classList.remove("hi", "dag-dim"));
+        });
+      });
+    }
+
+    function renderGantt() {
+      const mode = el("gantt-group").value;
+      const days = PLAN.meta.totalDays;
+      const colorMap = Object.fromEntries(PLAN.meta.members.map(m => [m.id, m.color]));
+      const sorted = [...PLAN.tasks].sort((a, b) => mode === "phase" ? a.phase - b.phase || a.startDay - b.startDay : a.owner.localeCompare(b.owner) || a.startDay - b.startDay);
+      let head = `<thead><tr><th>Task</th><th>Owner</th>${Array.from({ length: days }, (_, i) => `<th>D${i + 1}</th>`).join("")}</tr></thead><tbody>`;
+      sorted.forEach(t => {
+        head += `<tr><td><span class="task-id">${t.id}</span> ${t.title}</td><td>${t.owner}</td>`;
+        for (let d = 1; d <= days; d++) {
+          if (d === t.startDay) {
+            head += `<td colspan="${t.spanDays}"><div class="gantt-bar" style="background:${colorMap[t.owner] || '#158057'}" onclick="openModal('${t.id}')">P${t.phase} • ${getTaskState(t.id).status}</div></td>`;
+          } else if (d < t.startDay || d >= t.startDay + t.spanDays) {
+            head += `<td></td>`;
+          }
+        }
+        head += `</tr>`;
+      });
+      el("gantt-table").innerHTML = head + "</tbody>";
+    }
+
+    function renderCheckpointsAndGuide() {
+      el("checkpoints-grid").innerHTML = PLAN.meta.checkpoints.map(cp => {
+        const pt = PLAN.tasks.filter(t => t.phase === cp.phase);
+        const done = pt.filter(t => getTaskState(t.id).status === "done").length;
+        return `<div class="stat-card">
+          <div class="row-between"><strong>${cp.title}</strong><span class="badge st-${done === pt.length ? 'done' : 'review'}">${done}/${pt.length}</span></div>
+          <ul style="padding-left:18px; margin-top:8px; font-size:0.84rem; color:var(--muted);">${cp.criteria.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>`;
+      }).join("");
+      el("rules-list").innerHTML = PLAN.meta.sharedRules.map(r => `<li>${r}</li>`).join("");
+
+      el("meta-prompts-list").innerHTML = Object.entries(PLAN.meta.metaPrompts).map(([name, body]) => `
+        <div>
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong style="color:var(--gold);">${name}</strong>
+            <button onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy</button>
+          </div>
+          <pre class="code">${body}</pre>
+        </div>
+      `).join("");
+    }
+
+    function renderActivity() {
+      const rows = STATE.activity || [];
+      el("activity-table").innerHTML = `<thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Task</th><th>Detail</th></tr></thead><tbody>` +
+        (rows.map(r => `<tr><td>${r.ts}</td><td>${r.actor}</td><td><code>${r.action}</code></td><td>${r.task_id}</td><td>${r.detail}</td></tr>`).join("") ||
+        `<tr><td colspan="5" style="color:var(--muted)">No activity logged yet.</td></tr>`) + `</tbody>`;
+    }
+
+    function openModal(tid) {
+      ACTIVE_TASK_ID = tid;
+      const t = PLAN.tasks.find(x => x.id === tid);
+      const st = getTaskState(tid);
+      el("m-id").textContent = t.id + (t.crit ? " • CRITICAL PATH" : "");
+      el("m-title").textContent = t.title;
+      el("m-meta").textContent = `Owner: ${t.owner} | Phase ${t.phase} | Files: ${t.ownedFiles.join(", ")}`;
+      el("m-status").value = st.status;
+      el("m-expect").textContent = t.expect;
+      el("m-prompt").textContent = t.prompt;
+      el("m-proof-url").value = st.proof_url || "";
+      el("m-proof-note").value = st.proof_note || "";
+      el("m-verified-badge").textContent = st.verified ? "✔ Verified by Lead (Raj)" : `Hint: ${t.proof_hint}`;
+      el("m-steps").innerHTML = t.steps.map((s, idx) => {
+        const checked = st.steps[idx] ? "checked" : "";
+        return `<label class="step-item"><input type="checkbox" ${checked} onchange="dispatchAction('toggle_step','${tid}',{index:${idx},done:this.checked})" /> <span>${s}</span></label>`;
+      }).join("");
+      el("modal-bg").classList.add("open");
+    }
+
+    function renderAll() {
+      if (!PLAN) return;
+      renderStats();
+      renderBoard();
+      renderMatrix();
+      renderDAG();
+      renderGantt();
+      renderCheckpointsAndGuide();
+      renderActivity();
+    }
+
+    async function init() {
+      const res = await fetch("/plan_data.json");
+      PLAN = await res.json();
+      el("proj-title").textContent = PLAN.meta.project;
+      el("proj-sub").textContent = PLAN.meta.subtitle;
+
+      PLAN.meta.members.forEach(m => el("f-member").insertAdjacentHTML("beforeend", `<option value="${m.id}">${m.name}</option>`));
+      PLAN.meta.phases.forEach(p => el("f-phase").insertAdjacentHTML("beforeend", `<option value="${p.id}">${p.name}</option>`));
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          el(`tab-${btn.dataset.tab}`).classList.add("active");
+        });
+      });
+
+      ["f-member", "f-phase", "f-status", "f-crit"].forEach(id => el(id).addEventListener("change", renderBoard));
+      el("gantt-group").addEventListener("change", renderGantt);
+      el("refresh-btn").addEventListener("click", syncState);
+      el("reset-btn").addEventListener("click", () => dispatchAction("reset_demo", ""));
+      el("m-close").addEventListener("click", () => { el("modal-bg").classList.remove("open"); ACTIVE_TASK_ID = null; });
+      el("m-status").addEventListener("change", (e) => dispatchAction("set_status", ACTIVE_TASK_ID, { status: e.target.value }));
+      el("m-copy-prompt").addEventListener("click", () => navigator.clipboard.writeText(el("m-prompt").textContent));
+      el("m-submit-proof").addEventListener("click", () => dispatchAction("submit_proof", ACTIVE_TASK_ID, {
+        proof_url: el("m-proof-url").value, proof_note: el("m-proof-note").value
+      }));
+      el("m-verify").addEventListener("click", () => dispatchAction("verify_task", ACTIVE_TASK_ID, { verified: true }));
+
+      await syncState();
+    }
+    init();
+  </script>
+</body>
+</html>
