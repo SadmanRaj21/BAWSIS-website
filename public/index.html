@@ -308,8 +308,9 @@
     async function apiCall(path, options) {
       try {
         const res = await fetch(path, options);
-        if (!res.ok) throw new Error(await res.text());
-        return await res.json();
+        const body = await res.json().catch(() => null);
+        if (!res.ok) return { __httpError: res.status, detail: body && body.detail ? body.detail : "" };
+        return body;
       } catch (e) {
         return null;
       }
@@ -317,11 +318,11 @@
 
     async function syncState() {
       const health = await apiCall("/api/health");
-      if (health && health.status === "ok") {
+      if (health && !health.__httpError && health.status === "ok") {
         API_MODE = "api";
         el("storage-pill").textContent = `Storage: ${health.storage}`;
         const st = await apiCall("/api/state");
-        if (st) STATE = st;
+        if (st && !st.__httpError) STATE = st;
       } else {
         API_MODE = "local";
         el("storage-pill").textContent = "Storage: localStorage (offline)";
@@ -339,6 +340,10 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ type, actor, task_id: taskId, payload })
         });
+        if (res && res.__httpError) {
+          el("m-verified-badge").textContent = res.detail || `Action rejected (${res.__httpError})`;
+          return;
+        }
         if (res && res.ok) {
           STATE = res.state;
           renderAll();

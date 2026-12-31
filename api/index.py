@@ -12,15 +12,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-import httpx
+try:
+    import httpx
+except ImportError:  # pragma: no cover
+    httpx = None
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-REDIS_URL = os.getenv("UPSTASH_REDIS_REST_URL", "").rstrip("/")
-REDIS_TOKEN = os.getenv("UPSTASH_REDIS_REST_TOKEN", "")
 STATE_KEY = "bawsis:mission_control:state:v1"
 PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
 
@@ -37,53 +39,70 @@ app.add_middleware(
 _MEMORY_STORE: dict[str, Any] = {"tasks": {}, "activity": []}
 
 
+def _redis_config() -> tuple[str, str]:
+    url = os.getenv("UPSTASH_REDIS_REST_URL", "").strip().rstrip("/")
+    token = os.getenv("UPSTASH_REDIS_REST_TOKEN", "").strip()
+    return url, token
+
+
 def _use_redis() -> bool:
-    return bool(REDIS_URL and REDIS_TOKEN)
+    url, token = _redis_config()
+    return bool(url and token and httpx is not None)
 
 
 async def _load_state() -> dict[str, Any]:
-    if not _use_redis():
+    url, token = _redis_config()
+    if not (url and token and httpx is not None):
         return _MEMORY_STORE
 
-    headers = {"Authorization": f"Bearer {REDIS_TOKEN}"}
-    async with httpx.AsyncClient(timeout=8.0) as client:
-        resp = await client.get(f"{REDIS_URL}/get/{STATE_KEY}", headers=headers)
-        if resp.status_code != 200:
-            return _MEMORY_STORE
-        data = resp.json()
-        raw = data.get("result")
-        if not raw:
-            return {"tasks": {}, "activity": []}
-        try:
-            parsed = json.loads(raw)
-            if isinstance(parsed, dict):
-                parsed.setdefault("tasks", {})
-                parsed.setdefault("activity", [])
-                return parsed
-        except json.JSONDecodeError:
-            pass
+    headers = {"Authorization": f"Bearer {token}"}
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.get(f"{url}/get/{STATE_KEY}", headers=headers)
+            if resp.status_code != 200:
+                return _MEMORY_STORE
+            data = resp.json()
+    except httpx.HTTPError:
+        return _MEMORY_STORE
+
+    raw = data.get("result")
+    if not raw:
         return {"tasks": {}, "activity": []}
+    try:
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict):
+            parsed.setdefault("tasks", {})
+            parsed.setdefault("activity", [])
+            return parsed
+    except json.JSONDecodeError:
+        pass
+    return {"tasks": {}, "activity": []}
 
 
 async def _save_state(state: dict[str, Any]) -> None:
-    if not _use_redis():
+    url, token = _redis_config()
+    if not (url and token and httpx is not None):
         _MEMORY_STORE["tasks"] = state.get("tasks", {})
         _MEMORY_STORE["activity"] = state.get("activity", [])
         return
 
     headers = {
-        "Authorization": f"Bearer {REDIS_TOKEN}",
+        "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
     payload = json.dumps(state)
-    async with httpx.AsyncClient(timeout=8.0) as client:
-        resp = await client.post(
-            REDIS_URL,
-            headers=headers,
-            json=["SET", STATE_KEY, payload],
-        )
-        if resp.status_code >= 400:
-            raise HTTPException(status_code=502, detail="Failed to persist state to Redis")
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.post(
+                url,
+                headers=headers,
+                json=["SET", STATE_KEY, payload],
+            )
+            if resp.status_code >= 400:
+                raise HTTPException(status_code=502, detail="Failed to persist state to Redis")
+    except httpx.HTTPError:
+        _MEMORY_STORE["tasks"] = state.get("tasks", {})
+        _MEMORY_STORE["activity"] = state.get("activity", [])
 
 
 class ActionRequest(BaseModel):
