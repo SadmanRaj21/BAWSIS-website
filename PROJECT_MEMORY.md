@@ -43,3 +43,27 @@
 2. "About Us" / mission text (2–3 sentences)
 3. Official email, social links, and preferred Vercel subdomain
 4. Confirmation on which event photos/videos to feature (and any captions)
+
+---
+
+## Session Progress & Current State (2026-12-31)
+### Team & Architecture Confirmed
+- **Team (3 Members):** **Raj** (Lead — core, Critic QA, merges, launch), **A** (Frontend & SVG Brand), **B** (Supabase, Footer/QR & Mission Control backend).
+- **Stack:** BAWSIS static HTML/CSS/JS + **Supabase** (Postgres, Auth, Storage) on **Vercel**; **Team Mission Control** via `build_plan.py` + **FastAPI** (`api/index.py`) + **Upstash Redis REST** (with in-memory/`localStorage` fallback).
+
+### Completed Stages (1–3)
+- **Stage 1 (Foundation Contracts):** Created `AGENTS.md`, `docs/contracts.md`, and `docs/decision_log.md`.
+- **Stage 2 (Team Plan & DAG):** Created `docs/team_plan.md` (13 dependency-validated tasks across Phases 0–4, Checkpoints A–E, and 4 reusable meta-prompts).
+- **Stage 3 (Mission Control App):**
+  - Created `build_plan.py`, `api/index.py`, `vercel.json`, `requirements.txt`, `.env.example`, `.gitignore`, `public/index.html`, and generated `public/plan_data.json`.
+  - **Verified:** `build_plan.py --validate` passed (13 tasks, 0 cycles, 0 backward/invalid links), `py_compile` passed, and `public/index.html` passed `375px` mobile & `1280px` desktop checks with zero console errors and zero page-level overflow.
+- **Git:** Local repository initialized on `main` (`.gitignore` configured, initial commit `bd2d142`).
+
+### Next Steps (Resume Here Next Session)
+1. **Push to GitHub:** Create an empty GitHub repo, run `git remote add origin <URL>` and `git push -u origin main`.
+2. **Deploy Mission Control on Vercel:** Import the repo, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel Environment Variables, deploy, and share the live URL with **A** and **B**.
+3. **Execute Phase 0:**
+   - `P0-RAJ-01`: Create `css/variables.css`, `js/config.js`, and `index.html` mount shell on `main`.
+   - `P0-B-01`: Provision Supabase `events` & `memberships` tables + RLS policies.
+   - `P0-A-01`: Create `assets/branding/logo.svg` in `part-a-brand`.
+4. **Execute Phase 1+:** Each member copies their task prompt from Mission Control, works in `part-<name>`, and submits `PROOF_URL` + `PROOF_NOTE` for Lead (**Raj**) verification.
