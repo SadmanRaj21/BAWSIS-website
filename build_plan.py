@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from collections import defaultdict, deque
 from pathlib import Path
@@ -15,6 +16,7 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent
 PUBLIC_DIR = ROOT_DIR / "public"
+DIST_DIR = ROOT_DIR / "dist"
 OUT_FILE = PUBLIC_DIR / "plan_data.json"
 
 PLAN_META: dict[str, Any] = {
@@ -513,6 +515,31 @@ def build_plan(validate_only: bool = False) -> int:
     }
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Wrote {OUT_FILE.relative_to(ROOT_DIR)} ({len(TASKS)} tasks).")
+
+    # Assemble static output directory (dist/) so Vercel serves BAWSIS + Mission Control
+    # while compiling api/index.py as a Python Serverless Function.
+    if DIST_DIR.exists():
+        shutil.rmtree(DIST_DIR)
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+
+    for rel_file in ("index.html",):
+        src = ROOT_DIR / rel_file
+        if src.exists():
+            shutil.copy2(src, DIST_DIR / rel_file)
+
+    for rel_dir in ("css", "js", "assets"):
+        src_dir = ROOT_DIR / rel_dir
+        if src_dir.exists():
+            shutil.copytree(src_dir, DIST_DIR / rel_dir)
+
+    shutil.copy2(OUT_FILE, DIST_DIR / "plan_data.json")
+    mc_src = PUBLIC_DIR / "index.html"
+    if mc_src.exists():
+        for mount in ("mission-control", "team"):
+            mount_dir = DIST_DIR / mount
+            mount_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(mc_src, mount_dir / "index.html")
+    print(f"Assembled {DIST_DIR.relative_to(ROOT_DIR)}/ for Vercel static hosting.")
     return 0
 
 

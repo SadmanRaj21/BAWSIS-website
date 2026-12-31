@@ -1,13 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "python3 build_plan.py --validate",
-  "outputDirectory": ".",
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
-    { "source": "/mission-control", "destination": "/public/index.html" },
-    { "source": "/mission-control/", "destination": "/public/index.html" },
-    { "source": "/team", "destination": "/public/index.html" },
-    { "source": "/team/", "destination": "/public/index.html" },
-    { "source": "/plan_data.json", "destination": "/public/plan_data.json" }
+    { "source": "/api/(.*)", "destination": "/api/index.py" }
   ]
 }
