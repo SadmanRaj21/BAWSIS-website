@@ -57,13 +57,12 @@
 - **Stage 3 (Mission Control App):**
   - Created `build_plan.py`, `api/index.py`, `vercel.json`, `requirements.txt`, `.env.example`, `.gitignore`, `public/index.html`, and generated `public/plan_data.json`.
   - **Verified:** `build_plan.py --validate` passed (13 tasks, 0 cycles, 0 backward/invalid links), `py_compile` passed, and `public/index.html` passed `375px` mobile & `1280px` desktop checks with zero console errors and zero page-level overflow.
-- **Git:** Local repository initialized on `main` (`.gitignore` configured, initial commit `bd2d142`).
+- **Git:** Local repository initialized on `main` (`.gitignore` configured, initial commit `bd2d142`) and pushed to `https://github.com/SadmanRaj21/BAWSIS-website.git` (`1187fb3`) from `D:\Project\Git uploads\BAWSIS-website`.
 
 ### Next Steps (Resume Here Next Session)
-1. **Push to GitHub:** Create an empty GitHub repo, run `git remote add origin <URL>` and `git push -u origin main`.
-2. **Deploy Mission Control on Vercel:** Import the repo, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel Environment Variables, deploy, and share the live URL with **A** and **B**.
-3. **Execute Phase 0:**
-   - `P0-RAJ-01`: Create `css/variables.css`, `js/config.js`, and `index.html` mount shell on `main`.
-   - `P0-B-01`: Provision Supabase `events` & `memberships` tables + RLS policies.
-   - `P0-A-01`: Create `assets/branding/logo.svg` in `part-a-brand`.
-4. **Execute Phase 1+:** Each member copies their task prompt from Mission Control, works in `part-<name>`, and submits `PROOF_URL` + `PROOF_NOTE` for Lead (**Raj**) verification.
+1. **Deploy Mission Control on Vercel:** Import `SadmanRaj21/BAWSIS-website`, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel Environment Variables, deploy, and share the live URL with **A** and **B**.
+2. **Execute Phase 0 (Finalized Prompts Ready):**
+   - `P0-RAJ-01` (**Raj** on `main`): Create `css/variables.css`, `js/config.js` (`window.SITE_CONFIG`), and `index.html` with the 6 mount IDs (`#site-header`, `#hero`, `#about`, `#future-roadmap`, `#activities`, `#site-footer`).
+   - `P0-B-01` (**Member B** on `part-b-infra`): Create idempotent `docs/supabase_schema.sql` (`events` & `memberships` + RLS) and verify `vercel.json`.
+   - `P0-A-01` (**Member A** on `part-a-brand`): Create clean vector `assets/branding/logo.svg` (green/red/gold, zero watermarks) and audit read-only media in `assets/events/anniversary-2026/`.
+3. **Execute Phase 1+:** Each member copies their task prompt from Mission Control, works in `part-<name>`, and submits `PROOF_URL` + `PROOF_NOTE` for Lead (**Raj**) verification.
