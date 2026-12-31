@@ -14,6 +14,7 @@ from typing import Any, Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -24,6 +25,13 @@ STATE_KEY = "bawsis:mission_control:state:v1"
 PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
 
 app = FastAPI(title="BAWSIS Mission Control API", version="1.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # In-memory fallback store when Upstash Redis env vars are absent.
 _MEMORY_STORE: dict[str, Any] = {"tasks": {}, "activity": []}
@@ -70,9 +78,9 @@ async def _save_state(state: dict[str, Any]) -> None:
     payload = json.dumps(state)
     async with httpx.AsyncClient(timeout=8.0) as client:
         resp = await client.post(
-            f"{REDIS_URL}/set/{STATE_KEY}",
+            REDIS_URL,
             headers=headers,
-            content=payload,
+            json=["SET", STATE_KEY, payload],
         )
         if resp.status_code >= 400:
             raise HTTPException(status_code=502, detail="Failed to persist state to Redis")
@@ -193,6 +201,8 @@ async def post_action(req: ActionRequest) -> dict[str, Any]:
 
 if PUBLIC_DIR.exists():
     @app.get("/")
+    @app.get("/mission-control")
+    @app.get("/team")
     async def serve_index() -> FileResponse:
         return FileResponse(PUBLIC_DIR / "index.html")
 

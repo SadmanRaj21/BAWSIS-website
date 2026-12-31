@@ -169,6 +169,7 @@
           </select>
         </label>
         <button class="secondary" id="refresh-btn">Sync</button>
+        <button class="secondary" id="share-btn">Copy Team Link</button>
       </div>
     </header>
 
@@ -581,10 +582,28 @@
     }
 
     async function init() {
-      const res = await fetch("/plan_data.json");
+      let res = await fetch("/plan_data.json");
+      if (!res.ok) res = await fetch("/public/plan_data.json");
       PLAN = await res.json();
       el("proj-title").textContent = PLAN.meta.project;
       el("proj-sub").textContent = PLAN.meta.subtitle;
+
+      const savedActor = localStorage.getItem("bawsis_mc_actor");
+      if (savedActor && ["Raj", "A", "B"].includes(savedActor)) {
+        el("actor-select").value = savedActor;
+      }
+      el("actor-select").addEventListener("change", (e) => {
+        localStorage.setItem("bawsis_mc_actor", e.target.value);
+      });
+      el("share-btn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          el("share-btn").textContent = "Copied!";
+          setTimeout(() => { el("share-btn").textContent = "Copy Team Link"; }, 1800);
+        } catch (e) {
+          el("share-btn").textContent = "Copy failed";
+        }
+      });
 
       PLAN.meta.members.forEach(m => el("f-member").insertAdjacentHTML("beforeend", `<option value="${m.id}">${m.name}</option>`));
       PLAN.meta.phases.forEach(p => el("f-phase").insertAdjacentHTML("beforeend", `<option value="${p.id}">${p.name}</option>`));
