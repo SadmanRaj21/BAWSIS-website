@@ -162,7 +162,7 @@
     if (categories.length > 0) {
       var filterBar = createEl("div", "activities__filters");
       filterBar.setAttribute("role", "group");
-      filterBar.setAttribute("aria-label", "Filter archive by category");
+      filterBar.setAttribute("aria-label", data.eyebrow || "Archive categories");
 
       categories.forEach(function (cat, idx) {
         var btn = createEl("button", "activities__filter-btn", cat.label);
