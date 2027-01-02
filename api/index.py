@@ -17,13 +17,13 @@ try:
 except ImportError:  # pragma: no cover
     httpx = None
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-STATE_KEY = "bawsis:mission_control:state:v1"
+STATE_KEY = "bawsis:mission_control:state:v2"
 PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
 
 app = FastAPI(title="BAWSIS Mission Control API", version="1.0.0")
@@ -40,9 +40,25 @@ _MEMORY_STORE: dict[str, Any] = {"tasks": {}, "activity": []}
 
 
 def _redis_config() -> tuple[str, str]:
-    url = os.getenv("UPSTASH_REDIS_REST_URL", "").strip().rstrip("/")
-    token = os.getenv("UPSTASH_REDIS_REST_TOKEN", "").strip()
-    return url, token
+    url = (
+        os.getenv("UPSTASH_REDIS_REST_URL", "").strip()
+        or os.getenv("KV_REST_API_URL", "").strip()
+        or os.getenv("BAWSIS_REDIS_KV_REST_API_URL", "").strip()
+    )
+    token = (
+        os.getenv("UPSTASH_REDIS_REST_TOKEN", "").strip()
+        or os.getenv("KV_REST_API_TOKEN", "").strip()
+        or os.getenv("BAWSIS_REDIS_KV_REST_API_TOKEN", "").strip()
+    )
+    if not (url and token):
+        for k, v in os.environ.items():
+            if k.endswith("_KV_REST_API_URL") and v.strip():
+                prefix = k[: -len("_KV_REST_API_URL")]
+                tok = os.getenv(f"{prefix}_KV_REST_API_TOKEN", "").strip()
+                if tok:
+                    url, token = v.strip(), tok
+                    break
+    return url.rstrip("/"), token
 
 
 def _use_redis() -> bool:
@@ -141,20 +157,26 @@ def _append_activity(state: dict[str, Any], actor: str, action: str, task_id: st
 
 
 @app.get("/api/health")
-async def health() -> dict[str, str]:
+async def health(response: Response) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "no-store, max-age=0"
+    redis_ok = _use_redis()
     return {
         "status": "ok",
-        "storage": "redis" if _use_redis() else "memory",
+        "storage": "redis" if redis_ok else "memory",
+        "persistent": redis_ok,
+        "state_key": STATE_KEY,
     }
 
 
 @app.get("/api/state")
-async def get_state() -> dict[str, Any]:
+async def get_state(response: Response) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "no-store, max-age=0"
     return await _load_state()
 
 
 @app.post("/api/action")
-async def post_action(req: ActionRequest) -> dict[str, Any]:
+async def post_action(req: ActionRequest, response: Response) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "no-store, max-age=0"
     state = await _load_state()
 
     if req.type == "reset_demo":

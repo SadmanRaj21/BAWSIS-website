@@ -21,13 +21,22 @@
 - **`assets/branding/`**
   - `logo-poster-ref.jpeg` — AI poster ("Bangladeshi Academic Women's Society in Sweden", green/red)
   - `logo-animated-ref.mp4` — AI animated logo ("Bangladeshi Academic Women's Support & Innovation Society", Meta AI watermark)
-- **`assets/events/anniversary-2026/photos/`**
-  - `cake-cutting.jpeg` — Group cake-cutting photo
-  - `gathering-01.jpeg` to `gathering-04.jpeg` — Seated attendees at venue (`02` and `03` are near-duplicates)
-  - `speaker-01.jpeg` to `speaker-03.jpeg` — Speaker at mic in front of 1st Anniversary 2026 banner
+- **`assets/events/anniversary-2026/photos/`** *(Superseded / read-only archive — do NOT use on redesigned site)*
+  - `cake-cutting.jpeg`, `gathering-01.jpeg` to `gathering-04.jpeg`, `speaker-01.jpeg` to `speaker-03.jpeg`
+- **`assets/events/anniversary-2026/updates pics/`** *(Active curated set — 6 edited landscape photos for redesign)*
+  - `IMG-20261231-WA0009.jpeg` — Group cake-cutting portrait (feature lead)
+  - `1000355066.jpeg` — Group celebration portrait around cake
+  - `1000355021.jpeg` — Speaker at microphone in front of BAWSIS banner
+  - `IMG-20261231-WA0000.jpeg` — Wide room gathering view
+  - `IMG-20261231-WA0002.jpeg` — Seated members table view
+  - `IMG-20261231-WA0004.jpeg` — Guests and families gathered at venue
 - **`assets/events/anniversary-2026/videos/`**
   - `speech-clip.mp4` — Speech/recitation clip (13.4 MB)
   - `celebration-clip.mp4` — Group cake celebration clip (1.05 MB)
+- **`assets/extra/`** *(Added 2027-01-02 — verified documents & Founder portrait)*
+  - `1.jpeg` — Official BAWSIS Articles of Association (*Stadgar*)
+  - `2.jpeg` — Official Skatteverket Registration Notice (`Org. nr. 802558-3322`)
+  - `You can put on this photo on the logo  please !.jpeg` — Close-up portrait of Founder **Jakia Parvin** (client requested prominent placement alongside/near the logo or Founder Spotlight)
 
 ## Gantt-Style Project Plan (10-Day Target)
 | Phase | Task | Days 1–2 | Days 3–4 | Days 5–7 | Days 8–9 | Day 10 | Status |
@@ -66,3 +75,47 @@
    - `P0-B-01` (**Member B** on `part-b-infra`): Create idempotent `docs/supabase_schema.sql` (`events` & `memberships` + RLS) and verify `vercel.json`.
    - `P0-A-01` (**Member A** on `part-a-brand`): Create clean vector `assets/branding/logo.svg` (green/red/gold, zero watermarks) and audit read-only media in `assets/events/anniversary-2026/`.
 3. **Execute Phase 1+:** Each member copies their task prompt from Mission Control, works in `part-<name>`, and submits `PROOF_URL` + `PROOF_NOTE` for Lead (**Raj**) verification.
+
+---
+
+## Redesign Planning & Decisions (2027-01-01 — Antigravity Website Builder)
+### Audit Findings (Why v1 Looked AI-Generated)
+- Repetitive SaaS card layout (pill eyebrow badges, uniform white rounded cards, `3px`/`4px` top/left border stripes, monospace `01/02/03` circle icons).
+- Flat dark-green gradient hero with boxed logo and 3 generic stat cards (`"1st"`, `"Sweden-Wide"`, `"Open"`).
+- Default system fonts (`Georgia` + `Segoe UI`) instead of refined editorial typography.
+- Uniform `4:3` cropping of old unedited photos (including duplicates and vertical portraits).
+- Over-emphasis on "1st Anniversary 2026" in the header/hero rather than positioning BAWSIS as a permanent academic society.
+
+### Locked-In Redesign Decisions (Phase 1 Complete)
+- **Official Legal Identity (Verified via Skatteverket & Stadgar, 2027-01-02):**
+  - **Registered Name:** `BAWSIS – Bangladeshi Academic Women Support and Innovation Society` (note: confirm whether to use this exact legal name everywhere over the earlier informal name).
+  - **Founder:** **Jakia Parvin**
+  - **Swedish Registration:** Skatteverket `Organisationsnummer: 802558-3322` · Legal Form: `Ideell förening` (Non-profit, non-political, non-religious voluntary association) · Registered `2026-10-07` · Sollentuna, Stockholm County, Sweden.
+  - **Membership:** Free of charge (no annual membership fee or compulsory payment).
+  - **Official Purpose & Principles:** Directly sourced from BAWSIS Articles of Association (*Stadgar*) — empowering & connecting Bangladeshi academic and educated women in Sweden across education, lifelong learning, health/wellbeing, innovation, cultural exchange, and participation in Swedish society.
+- **Visual Direction:** **Nordic Academic Editorial + Bangladesh Heritage** — warm ivory/linen canvas (`#f6f3ec` / `#fcfbf8`) anchored in authentic **Bangladesh flag bottle green (`#006a4e` / `#0b4a36`) and crimson red (`#c8102e` / `#b51d32`)** with antique brass hairlines, refined display serif (`Newsreader`) + `Plus Jakarta Sans` + `IBM Plex Mono`, and strong visual emphasis on **female unity and solidarity**. Zero generic SaaS cards or stat boxes.
+- **Strategic Positioning:** Timeless, permanent official home of BAWSIS designed to host future seminars, fellowships, publications, and community events. The 1st Anniversary 2026 is treated simply as **Archive Entry #01** inside an expandable Activities & Archive section—not the theme of the whole site.
+- **Multi-Page Structure (4 Pages):**
+  1. `index.html` — **Home** (Editorial Hero with real community photography, Society Manifesto, hairline 3-column Academic Pillars, Latest Archive Spotlight)
+  2. `about.html` — **About & Vision** (Mission & Story, refined emblem presentation, 3 Pillars, Editorial Ledger Roadmap)
+  3. `activities.html` — **Activities & Archive** (Scalable archive with category filters; Entry #01 features the **6 curated photos** in `assets/events/anniversary-2026/updates pics/` with magazine layout + Lightbox + the **2 existing videos**)
+  4. `contact.html` — **Contact & Share** (Clean committee placeholder email/socials + Shareable Official QR Code card with PNG download)
+- **Logo & Assets:** Keep & refine `assets/branding/logo.svg` (keep `*-ref.*` and original `photos/` untouched per `AGENTS.md` Rule 9). Use ONLY the 6 photos in `assets/events/anniversary-2026/updates pics/` (encoded as `updates%20pics/` in `js/config.js`) alongside the 2 existing videos (`speech-clip.mp4`, `celebration-clip.mp4`) with updated posters.
+- **SEO & Build:** Add `robots.txt` and `sitemap.xml`; update `build_plan.py` `dist/` copy list so Vercel deploys all 4 HTML pages + SEO files cleanly.
+
+### Completed Phase 2 Build & Verification (2027-01-02)
+- **5-Page Multi-Page Site Built & Assembled in `dist/`:**
+  1. `index.html` — Editorial Hero (united women lead photo), Skatteverket Manifesto Band (`Org. nr. 802558-3322`), Founder **Jakia Parvin** Spotlight, 3 Hairline Academic Pillars, Latest Archive Spotlight + Sponsor CTA.
+  2. `about.html` — Official Skatteverket Institutional Seal, Founder **Jakia Parvin** Story, all 10 Chartered Aims & 5 Principles from *Stadgar*, Free Membership Callout, and Editorial Roadmap Ledger (Cultural Showcase & Employment Support).
+  3. `activities.html` — Scalable Archive with category filters (`All`, `Community Milestones`, `Cultural Showcase`, `Career & Upcoming`), Entry #01 featuring ONLY the **6 curated photos** in `updates%20pics/` in an asymmetric magazine essay grid + keyboard Lightbox + **2 videos**.
+  4. `donate.html` — Institutional Swedish & International Sponsorship/Donation page with interactive SEK/EUR tier selector, copy-ready IBAN/SWIFT/Bankgiro panel (pending committee banking details), and sponsor contact CTA.
+  5. `contact.html` — Official Channels (including live Facebook link `https://www.facebook.com/profile.php?id=61594853261744`), membership/collaboration guide, and canonical Shareable QR Studio card (PNG download + Copy Link).
+- **Facebook-Matched Unity Logo (`assets/branding/logo-emblem.jpg`):** Generated clean high-res circular emblem featuring 6 diverse South Asian women's bangle-adorned hands clasped in unity over the Bangladesh crimson sun on deep green, flanked by two Bangladesh flags, bold `BAWSIS`, and curved ribbon accurately reading *Bangladeshi Academic Women Support & Innovation Society*.
+- **Workflow Rule (Confirmed 2027-01-02):** **Do NOT build website code directly.** Stay strictly in **design, architecture, and planning mode** — every implementation task will be broken down into **Team Mission Control** so each team member can generate and inspect deliverables one by one.
+- **3-Critic Benchmark Verdict (2027-01-02):** **Kvinna till Kvinna Spine (55%) + Malala Fund Storytelling & 2-Click Giving (35%) + KAF Sweden Academic Governance Only (10%).** Reject KAF's dated layout, Malala's US activism theatrics, and all AI-slop patterns (synthetic gradients, pill-badge eyebrows, 3-column icon/stat filler cards, dead-end donation redirects).
+- **Verified:** `py build_plan.py --validate` & `py_compile` passed; all 5 pages verified at `1280px` desktop & `375px` mobile with 0 console errors, 0 asset 404s, 0 horizontal overflow, and all 3-Critic polish fixes applied.
+
+### Next Steps (Phase 3 — Live Deployment & Final Committee Details)
+1. **Confirm Committee Details:** Replace placeholder email (`contact@bawsis-placeholder.org`) and IBAN/SWIFT/Swish details in `js/config.js` once confirmed by Jakia Parvin & committee.
+2. **Deploy Live:** Run `vercel --prod` from the workspace root to publish the redesigned 5-page site.
+3. **Future Additions:** Add Cultural Showcase musician clips and Employment Support resources directly into `js/config.js` (or Supabase).

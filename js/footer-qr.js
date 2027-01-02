@@ -487,6 +487,9 @@
     if (config && typeof config.siteUrl === "string" && config.siteUrl.trim()) {
       return config.siteUrl.trim();
     }
+    if (globalScope.location && typeof globalScope.location.origin === "string" && globalScope.location.origin !== "null") {
+      return globalScope.location.origin + "/";
+    }
     if (globalScope.location && typeof globalScope.location.href === "string") {
       return globalScope.location.href.split("#")[0];
     }
@@ -556,6 +559,187 @@
     globalScope.document.body.removeChild(link);
   }
 
+  function renderContactPage() {
+    if (typeof globalScope.document === "undefined") {
+      return false;
+    }
+    const mount = globalScope.document.getElementById("contact-page");
+    if (!mount) {
+      return false;
+    }
+
+    const config = getSiteConfig();
+    const org = config.organization || {};
+    const contact = config.contact || {};
+    const qrConfig = contact.qrSection || {};
+    const socials = Array.isArray(contact.socials) ? contact.socials : [];
+    const guidance = Array.isArray(contact.guidance) ? contact.guidance : [];
+    const liveUrl = resolveLiveUrl(config);
+
+    mount.innerHTML = "";
+
+    /* Page Banner */
+    const banner = createEl("div", "page-banner");
+    const bannerInner = createEl("div", "page-banner__inner");
+    if (contact.eyebrow) {
+      bannerInner.appendChild(createEl("span", "editorial-kicker", contact.eyebrow));
+    }
+    if (contact.heading) {
+      bannerInner.appendChild(createEl("h1", "page-banner__heading", contact.heading));
+    }
+    if (contact.subtitle) {
+      bannerInner.appendChild(createEl("p", "page-banner__subtitle", contact.subtitle));
+    }
+    banner.appendChild(bannerInner);
+    mount.appendChild(banner);
+
+    const container = createEl("div", "contact-page__container");
+
+    /* Left Column: Official Channels Ledger + Guidance */
+    const channelsCol = createEl("div", "contact-page__channels");
+    channelsCol.id = "official-channels";
+
+    const ledger = createEl("div", "contact-ledger");
+
+    if (contact.email) {
+      const row = createEl("div", "contact-ledger__row");
+      row.appendChild(createEl("span", "contact-ledger__label", "Email"));
+      const valBox = createEl("div");
+      const link = createEl("a", "contact-ledger__value contact-ledger__link", contact.email);
+      link.href = "mailto:" + contact.email;
+      valBox.appendChild(link);
+      if (contact.emailNote) {
+        valBox.appendChild(createEl("p", "contact-ledger__note", contact.emailNote));
+      }
+      row.appendChild(valBox);
+      ledger.appendChild(row);
+    }
+
+    if (contact.orgRegistration) {
+      const row = createEl("div", "contact-ledger__row");
+      row.appendChild(createEl("span", "contact-ledger__label", "Registration"));
+      const valBox = createEl("div");
+      valBox.appendChild(createEl("div", "contact-ledger__value", contact.orgRegistration));
+      if (contact.founderLine) {
+        valBox.appendChild(createEl("p", "contact-ledger__note", contact.founderLine));
+      }
+      row.appendChild(valBox);
+      ledger.appendChild(row);
+    }
+
+    if (contact.location) {
+      const row = createEl("div", "contact-ledger__row");
+      row.appendChild(createEl("span", "contact-ledger__label", "Location"));
+      row.appendChild(createEl("div", "contact-ledger__value", contact.location));
+      ledger.appendChild(row);
+    }
+
+    if (socials.length > 0) {
+      const row = createEl("div", "contact-ledger__row");
+      row.appendChild(createEl("span", "contact-ledger__label", "Social Channels"));
+      const socialWrap = createEl("div");
+      socialWrap.style.display = "flex";
+      socialWrap.style.flexWrap = "wrap";
+      socialWrap.style.gap = "var(--space-sm)";
+      socials.forEach(function (item) {
+        if (!item || !item.label) {
+          return;
+        }
+        const a = createEl(
+          "a",
+          item.placeholder ? "editorial-btn editorial-btn--outline" : "editorial-btn editorial-btn--primary",
+          item.label
+        );
+        a.href = item.href || "#official-channels";
+        if (!item.placeholder && /^https?:\/\//i.test(a.href)) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        socialWrap.appendChild(a);
+      });
+      row.appendChild(socialWrap);
+      ledger.appendChild(row);
+    }
+
+    channelsCol.appendChild(ledger);
+
+    if (guidance.length > 0) {
+      const gList = createEl("ul", "contact-guidance");
+      guidance.forEach(function (g) {
+        if (!g) {
+          return;
+        }
+        const li = createEl("li", "contact-guidance__item");
+        if (g.title) {
+          li.appendChild(createEl("h2", "contact-guidance__title", g.title));
+        }
+        if (g.detail) {
+          li.appendChild(createEl("p", "contact-guidance__detail", g.detail));
+        }
+        gList.appendChild(li);
+      });
+      channelsCol.appendChild(gList);
+    }
+
+    container.appendChild(channelsCol);
+
+    /* Right Column: Archival QR Studio Card */
+    const qrCard = createEl("aside", "qr-studio-card");
+    if (qrConfig.title) {
+      qrCard.appendChild(createEl("h2", "qr-studio-card__title", qrConfig.title));
+    }
+    if (qrConfig.description) {
+      qrCard.appendChild(createEl("p", "qr-studio-card__desc", qrConfig.description));
+    }
+
+    const qrFrame = createEl("div", "qr-studio-card__frame");
+    const canvas = createEl("canvas", "qr-studio-card__canvas");
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", qrConfig.title || liveUrl);
+    renderQrToCanvas(canvas, liveUrl);
+    qrFrame.appendChild(canvas);
+    qrCard.appendChild(qrFrame);
+
+    if (liveUrl) {
+      qrCard.appendChild(createEl("p", "qr-studio-card__url", liveUrl));
+    }
+
+    const actions = createEl("div", "qr-studio-card__actions");
+    const downloadBtn = createEl(
+      "button",
+      "editorial-btn editorial-btn--primary",
+      qrConfig.downloadLabel || "Download QR PNG"
+    );
+    downloadBtn.type = "button";
+    downloadBtn.addEventListener("click", function () {
+      triggerCanvasDownload(canvas, qrConfig.downloadFilename);
+    });
+    actions.appendChild(downloadBtn);
+
+    const copyBtn = createEl(
+      "button",
+      "editorial-btn editorial-btn--outline",
+      qrConfig.copyLabel || "Copy Website Link"
+    );
+    copyBtn.type = "button";
+    copyBtn.addEventListener("click", function () {
+      if (globalScope.navigator && globalScope.navigator.clipboard) {
+        globalScope.navigator.clipboard.writeText(liveUrl).then(function () {
+          copyBtn.textContent = qrConfig.copiedLabel || "Link Copied";
+          setTimeout(function () {
+            copyBtn.textContent = qrConfig.copyLabel || "Copy Website Link";
+          }, 1800);
+        });
+      }
+    });
+    actions.appendChild(copyBtn);
+    qrCard.appendChild(actions);
+
+    container.appendChild(qrCard);
+    mount.appendChild(container);
+    return true;
+  }
+
   function renderFooter() {
     if (typeof globalScope.document === "undefined") {
       return false;
@@ -575,12 +759,18 @@
 
     mount.innerHTML = "";
 
+    /* Top Bangladesh Heritage Rule */
+    const rule = createEl("div", "heritage-rule");
+    rule.setAttribute("aria-hidden", "true");
+    rule.appendChild(createEl("span", "heritage-rule__green"));
+    rule.appendChild(createEl("span", "heritage-rule__red"));
+    mount.appendChild(rule);
+
     const inner = createEl("div", "footer-inner");
     const grid = createEl("div", "footer-grid");
 
-    // Left Column: Brand + Contact Details + Links
-    const contactCol = createEl("div", "footer-contact");
-
+    /* Col 1: Brand & Legal Registry */
+    const brandCol = createEl("div", "footer-brand-col");
     if (org.logoPath || org.name) {
       const brand = createEl("div", "footer-brand");
       if (org.logoPath) {
@@ -593,44 +783,26 @@
       if (org.name) {
         brand.appendChild(createEl("p", "footer-brand-name", org.name));
       }
-      contactCol.appendChild(brand);
+      brandCol.appendChild(brand);
     }
+    if (org.tagline) {
+      brandCol.appendChild(createEl("p", "footer-tagline", org.tagline));
+    }
+    if (org.orgNumber) {
+      brandCol.appendChild(
+        createEl("p", "footer-legal-line", "Skatteverket Org. nr. " + org.orgNumber + " · Ideell förening")
+      );
+    }
+    grid.appendChild(brandCol);
 
-    if (contact.eyebrow) {
-      contactCol.appendChild(createEl("p", "footer-eyebrow", contact.eyebrow));
-    }
-    if (contact.heading) {
-      contactCol.appendChild(createEl("h2", "footer-heading", contact.heading));
-    }
-    if (contact.subtitle) {
-      contactCol.appendChild(createEl("p", "footer-subtitle", contact.subtitle));
-    }
-
-    const detailsBox = createEl("div", "footer-details");
-    if (contact.email) {
-      const emailRow = createEl("div", "footer-detail-row");
-      const emailLink = createEl("a", "footer-email-link", contact.email);
-      emailLink.href = "mailto:" + contact.email;
-      emailRow.appendChild(emailLink);
-      detailsBox.appendChild(emailRow);
-    }
-    if (contact.emailNote) {
-      detailsBox.appendChild(createEl("p", "footer-email-note", contact.emailNote));
-    }
-    if (contact.location) {
-      const locRow = createEl("div", "footer-detail-row");
-      locRow.appendChild(createEl("span", "footer-location", contact.location));
-      detailsBox.appendChild(locRow);
-    }
-    contactCol.appendChild(detailsBox);
-
-    const linksGroup = createEl("div", "footer-links-group");
-
+    /* Col 2: Navigation */
+    const navCol = createEl("div", "footer-nav-col");
+    navCol.appendChild(createEl("p", "footer-col-title", "Pages"));
     if (navItems.length > 0) {
       const nav = createEl("nav");
-      nav.setAttribute("aria-label", org.shortName || "");
+      nav.setAttribute("aria-label", "Footer navigation");
       const navList = createEl("ul", "footer-nav-list");
-      navItems.forEach(function addNavItem(item) {
+      navItems.forEach(function (item) {
         if (!item || !item.label || !item.href) {
           return;
         }
@@ -641,69 +813,60 @@
         navList.appendChild(li);
       });
       nav.appendChild(navList);
-      linksGroup.appendChild(nav);
+      navCol.appendChild(nav);
     }
+    grid.appendChild(navCol);
 
-    if (socials.length > 0) {
-      const socialList = createEl("ul", "footer-social-list");
-      socials.forEach(function addSocial(item) {
-        if (!item || !item.label) {
-          return;
-        }
-        const li = createEl("li");
-        const a = createEl("a", "footer-social-link", item.label);
-        a.href = item.href || "#site-footer";
-        if (!item.placeholder && /^https?:\/\//i.test(a.href)) {
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-        }
-        li.appendChild(a);
-        socialList.appendChild(li);
-      });
-      linksGroup.appendChild(socialList);
+    /* Col 3: Contact + Compact QR */
+    const contactCol = createEl("div", "footer-contact-col");
+    contactCol.appendChild(createEl("p", "footer-col-title", "Connect & Share"));
+    if (contact.email) {
+      const emailLink = createEl("a", "footer-email-link", contact.email);
+      emailLink.href = "mailto:" + contact.email;
+      contactCol.appendChild(emailLink);
     }
-
-    contactCol.appendChild(linksGroup);
-    grid.appendChild(contactCol);
-
-    // Right Column: Downloadable QR Code Card
-    const qrCard = createEl("aside", "footer-qr-card");
-    if (qrConfig.title) {
-      qrCard.appendChild(createEl("h3", "footer-qr-title", qrConfig.title));
+    if (contact.location) {
+      contactCol.appendChild(createEl("p", "footer-location", contact.location));
     }
-    if (qrConfig.description) {
-      qrCard.appendChild(createEl("p", "footer-qr-desc", qrConfig.description));
-    }
+    socials.forEach(function (item) {
+      if (!item || item.placeholder || !item.href) {
+        return;
+      }
+      const a = createEl("a", "footer-nav-link", item.label + " \u2197");
+      a.href = item.href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      contactCol.appendChild(a);
+    });
 
-    const qrFrame = createEl("div", "footer-qr-frame");
-    const canvas = createEl("canvas", "footer-qr-canvas");
+    const miniQr = createEl("div", "footer-qr-mini");
+    const canvas = createEl("canvas", "footer-qr-mini__canvas");
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", qrConfig.title || liveUrl);
     renderQrToCanvas(canvas, liveUrl);
-    qrFrame.appendChild(canvas);
-    qrCard.appendChild(qrFrame);
+    miniQr.appendChild(canvas);
 
-    if (liveUrl) {
-      qrCard.appendChild(createEl("p", "footer-qr-url", liveUrl));
-    }
-
-    const downloadBtn = createEl("button", "footer-qr-download", qrConfig.downloadLabel || "");
-    downloadBtn.type = "button";
-    downloadBtn.addEventListener("click", function onDownloadClick() {
+    const miniMeta = createEl("div", "footer-qr-mini__meta");
+    miniMeta.appendChild(createEl("span", "footer-qr-mini__label", qrConfig.title || "Share Website"));
+    const dlBtn = createEl("button", "footer-qr-mini__btn", qrConfig.downloadLabel || "Download QR");
+    dlBtn.type = "button";
+    dlBtn.addEventListener("click", function () {
       triggerCanvasDownload(canvas, qrConfig.downloadFilename);
     });
-    qrCard.appendChild(downloadBtn);
+    miniMeta.appendChild(dlBtn);
+    miniQr.appendChild(miniMeta);
+    contactCol.appendChild(miniQr);
 
-    grid.appendChild(qrCard);
+    grid.appendChild(contactCol);
     inner.appendChild(grid);
 
-    // Bottom Copyright Bar
+    /* Bottom Legal Bar */
     const bottom = createEl("div", "footer-bottom");
     if (contact.copyright) {
       bottom.appendChild(createEl("p", "footer-copyright", contact.copyright));
     }
-    if (org.anniversaryLabel) {
-      bottom.appendChild(createEl("p", "footer-copyright", org.anniversaryLabel));
+    if (contact.founderLine) {
+      bottom.appendChild(createEl("p", "footer-copyright", contact.founderLine));
     }
     inner.appendChild(bottom);
 
@@ -711,10 +874,16 @@
     return true;
   }
 
+  function initAll() {
+    renderContactPage();
+    renderFooter();
+  }
+
   const footerApi = Object.freeze({
     generateQrMatrix: generateQrMatrix,
     resolveLiveUrl: resolveLiveUrl,
     renderQrToCanvas: renderQrToCanvas,
+    renderContactPage: renderContactPage,
     renderFooter: renderFooter
   });
 
@@ -724,9 +893,9 @@
 
   if (typeof globalScope.document !== "undefined") {
     if (globalScope.document.readyState === "loading") {
-      globalScope.document.addEventListener("DOMContentLoaded", renderFooter);
+      globalScope.document.addEventListener("DOMContentLoaded", initAll);
     } else {
-      renderFooter();
+      initAll();
     }
   }
 

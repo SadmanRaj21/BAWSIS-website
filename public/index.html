@@ -307,7 +307,7 @@
 
     async function apiCall(path, options) {
       try {
-        const res = await fetch(path, options);
+        const res = await fetch(path, Object.assign({ cache: "no-store" }, options || {}));
         const body = await res.json().catch(() => null);
         if (!res.ok) return { __httpError: res.status, detail: body && body.detail ? body.detail : "" };
         return body;
@@ -316,17 +316,35 @@
       }
     }
 
+    let SYNC_TIMER = null;
+
     async function syncState() {
       const health = await apiCall("/api/health");
       if (health && !health.__httpError && health.status === "ok") {
         API_MODE = "api";
-        el("storage-pill").textContent = `Storage: ${health.storage}`;
+        const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+        if (health.storage === "memory" && !isLocal) {
+          el("storage-pill").textContent = "Warning: Ephemeral Memory (Connect Upstash Redis!)";
+          el("storage-pill").style.background = "#9e0c24";
+          el("storage-pill").style.color = "#ffffff";
+        } else {
+          el("storage-pill").textContent = `Storage: ${health.storage}${health.persistent ? " (synced)" : " (local dev)"}`;
+        }
         const st = await apiCall("/api/state");
         if (st && !st.__httpError) STATE = st;
+        if (!SYNC_TIMER) {
+          SYNC_TIMER = setInterval(async () => {
+            const fresh = await apiCall("/api/state");
+            if (fresh && !fresh.__httpError) {
+              STATE = fresh;
+              renderAll();
+            }
+          }, 15000);
+        }
       } else {
         API_MODE = "local";
         el("storage-pill").textContent = "Storage: localStorage (offline)";
-        const saved = localStorage.getItem("bawsis_mc_state");
+        const saved = localStorage.getItem("bawsis_mc_state_v2");
         if (saved) STATE = JSON.parse(saved);
       }
       renderAll();
@@ -366,7 +384,7 @@
         STATE.tasks[taskId] = t;
       }
       STATE.activity.unshift({ ts: new Date().toISOString().slice(0, 19) + "Z", actor, action: type, task_id: taskId || "-", detail: JSON.stringify(payload) });
-      localStorage.setItem("bawsis_mc_state", JSON.stringify(STATE));
+      localStorage.setItem("bawsis_mc_state_v2", JSON.stringify(STATE));
       renderAll();
       if (ACTIVE_TASK_ID === taskId) openModal(taskId);
     }

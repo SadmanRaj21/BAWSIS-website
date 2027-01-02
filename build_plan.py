@@ -1,7 +1,8 @@
-"""Idempotent Mission Control plan generator and DAG validator.
+"""Idempotent Mission Control v2 plan generator and DAG validator.
 
 Validates task IDs, dependency references, cycles, and phase ordering, then
-writes public/plan_data.json for the Mission Control single-page dashboard.
+writes public/plan_data.json for the Mission Control single-page dashboard
+and assembles dist/ for Vercel static hosting.
 """
 
 from __future__ import annotations
@@ -20,112 +21,114 @@ DIST_DIR = ROOT_DIR / "dist"
 OUT_FILE = PUBLIC_DIR / "plan_data.json"
 
 PLAN_META: dict[str, Any] = {
-    "project": "BAWSIS — Official Website & Mission Control",
-    "subtitle": "Bangladeshi Academic Women's Society in Sweden • 10-Day Parallel Build (Vercel + Supabase + FastAPI/Redis)",
+    "project": "BAWSIS v2 — Official 5-Page Website & Mission Control",
+    "subtitle": "Bangladeshi Academic Women Support and Innovation Society (Org. nr. 802558-3322) • 3-Critic Nordic Editorial Build",
     "totalDays": 10,
     "members": [
         {
             "id": "Raj",
             "name": "Raj",
-            "role": "Lead / Core, Critic QA & Launch",
+            "role": "Lead / Core Tokens, 3-Critic QA & Launch",
             "branch": "part-raj-core",
-            "color": "#0b4f35",
+            "color": "#006a4e",
         },
         {
             "id": "A",
             "name": "Member A",
-            "role": "Frontend, SVG Brand & Showcase",
-            "branch": "part-a-ui",
-            "color": "#1d5c8c",
+            "role": "Editorial Frontend, Brand & Cultural Archive",
+            "branch": "part-a-editorial",
+            "color": "#9e0c24",
         },
         {
             "id": "B",
             "name": "Member B",
-            "role": "Supabase, Footer/QR & Mission Control",
-            "branch": "part-b-backend",
-            "color": "#8c4a1d",
+            "role": "Donate Flow, Contact/QR, Supabase & Mission Control",
+            "branch": "part-b-donate-qr",
+            "color": "#8c6825",
         },
     ],
     "phases": [
-        {"id": 0, "name": "Phase 0: Setup", "days": "D1–D2", "start": 1, "span": 2, "checkpoint": "Checkpoint A: Core & Repo Locked"},
-        {"id": 1, "name": "Phase 1: Parallel Build", "days": "D3–D6", "start": 3, "span": 4, "checkpoint": "Checkpoint B: All Feature Branches Pushed"},
-        {"id": 2, "name": "Phase 2: Integration", "days": "D7–D8", "start": 7, "span": 2, "checkpoint": "Checkpoint C: Main Integrated & Green"},
-        {"id": 3, "name": "Phase 3: Staging & QA", "days": "D9", "start": 9, "span": 1, "checkpoint": "Checkpoint D: Staging Sign-Off"},
-        {"id": 4, "name": "Phase 4: Launch", "days": "D10", "start": 10, "span": 1, "checkpoint": "Checkpoint E: Live Launch Complete"},
+        {"id": 0, "name": "Phase 0: Foundation & Brand", "days": "D1–D2", "start": 1, "span": 2, "checkpoint": "Checkpoint A: Contracts, Tokens & Unity Emblem Locked"},
+        {"id": 1, "name": "Phase 1: 5-Page Parallel Build", "days": "D3–D6", "start": 3, "span": 4, "checkpoint": "Checkpoint B: All 5 Pages Built & Pushed"},
+        {"id": 2, "name": "Phase 2: 3-Critic Audit & Merge", "days": "D7–D8", "start": 7, "span": 2, "checkpoint": "Checkpoint C: Main Integrated & Anti-Slop Verified"},
+        {"id": 3, "name": "Phase 3: Human-Flow QA", "days": "D9", "start": 9, "span": 1, "checkpoint": "Checkpoint D: Mobile, Donate & Committee Sign-Off"},
+        {"id": 4, "name": "Phase 4: Live Launch", "days": "D10", "start": 10, "span": 1, "checkpoint": "Checkpoint E: Production Live & QR Verified"},
     ],
     "checkpoints": [
         {
             "id": "A",
             "phase": 0,
-            "title": "Checkpoint A — Core & Repo Locked",
+            "title": "Checkpoint A — Contracts, Tokens & Unity Emblem Locked",
             "criteria": [
-                "main branch initialized with AGENTS.md, docs/contracts.md, css/variables.css, js/config.js, index.html.",
-                "Supabase schema (events, memberships) + RLS provisioned; vercel.json validated.",
-                "assets/branding/logo.svg created without modifying read-only *-ref.* or assets/events/ files.",
+                "docs/contracts.md reflects Skatteverket Org. nr. 802558-3322, Founder Jakia Parvin, and 3-Critic formula.",
+                "css/variables.css defines warm ivory canvas + Bangladesh bottle green (#006a4e) & crimson (#c8102e) + editorial fonts.",
+                "assets/branding/logo-emblem.jpg verified crisp; read-only originals in assets/events/ and assets/extra/ untouched.",
             ],
         },
         {
             "id": "B",
             "phase": 1,
-            "title": "Checkpoint B — All Feature Branches Pushed",
+            "title": "Checkpoint B — All 5 Pages Built & Pushed",
             "criteria": [
-                "Every part-* branch touches only its declared owned files.",
-                "Zero hardcoded colors, fonts, or copy outside css/variables.css and js/config.js.",
-                "All 8 photos and 2 videos render in #activities with zero 404 errors.",
+                "Every part-* branch touches only its declared owned files with zero hardcoded colors or copy.",
+                "All 6 curated photos in updates pics/ + 2 videos render with zero 404 errors and balanced magazine framing.",
+                "donate.html supports $1/$2/5/10/25/50 & custom amounts across USD/EUR/SEK/BDT with zero redirect loops.",
             ],
         },
         {
             "id": "C",
             "phase": 2,
-            "title": "Checkpoint C — Main Integrated & Green",
+            "title": "Checkpoint C — Main Integrated & Anti-Slop Verified",
             "criteria": [
-                "Lead (Raj) completed Critic diff review and merged all part-* branches into main.",
-                "Mission Control build_plan.py --validate exits 0 and /api/health returns 200.",
+                "Lead (Raj) completed 3-Critic review (Cultural Heritage, Swedish Institutional Trust, Anti-AI-Slop UX).",
+                "py build_plan.py --validate exits 0, dist/ contains all 5 HTML pages + SEO files, and /api/health returns 200.",
             ],
         },
         {
             "id": "D",
             "phase": 3,
-            "title": "Checkpoint D — Staging Sign-Off",
+            "title": "Checkpoint D — Mobile, Donate & Committee Sign-Off",
             "criteria": [
-                "375px mobile and 1280px desktop viewports verified with zero horizontal overflow.",
-                "Supabase RLS and Upstash Redis (or memory fallback) persistence verified.",
+                "375px mobile and 1280px desktop verified across all 5 pages with zero horizontal overflow or console errors.",
+                "Committee email, Swish/IBAN/Stripe details, and Founder Jakia Parvin portrait placement signed off.",
             ],
         },
         {
             "id": "E",
             "phase": 4,
-            "title": "Checkpoint E — Live Launch Complete",
+            "title": "Checkpoint E — Production Live & QR Verified",
             "criteria": [
-                "BAWSIS & Mission Control live on Vercel production.",
-                "Live QR code scanned on mobile and final entry recorded in docs/decision_log.md.",
+                "BAWSIS v2 & Mission Control deployed to Vercel production (vercel --prod).",
+                "Canonical homepage QR code scanned on mobile and final entry recorded in docs/decision_log.md.",
             ],
         },
     ],
     "sharedRules": [
-        "Never invent endpoints, Supabase tables, env vars, or packages not declared in docs/contracts.md or requirements.txt.",
-        "Work strictly in part-<name> branches and touch only files owned by your active task.",
+        "3-Critic Design Formula: Kvinna till Kvinna Spine (55%) + Malala Fund Editorial & 2-Click Giving (35%) + KAF Sweden Governance (10%).",
+        "Zero AI Slop: Ban synthetic gradients, pill-badge eyebrows above headings, 3-column stat/icon filler cards, and redirect-loop donate forms.",
         "Use var(--*) from css/variables.css and window.SITE_CONFIG from js/config.js—zero inline hardcoding.",
+        "Work strictly in part-<name> branches and touch only files owned by your active task.",
+        "Keep assets/events/anniversary-2026/photos/, assets/branding/*-ref.*, and assets/extra/ strictly read-only.",
         "Never commit .env or SUPABASE_SERVICE_ROLE_KEY; only SUPABASE_ANON_KEY may appear in client JS.",
-        "Keep assets/events/anniversary-2026/ and assets/branding/*-ref.* strictly read-only.",
-        "If blocked or a contract is ambiguous, stop immediately and ask Raj (Lead).",
     ],
     "metaPrompts": {
         "STARTER_PROMPT": (
-            "Read AGENTS.md and docs/contracts.md completely before writing any code.\n"
-            "Check out your assigned branch part-<name> from main and work ONLY on your owned files for <TASK_ID>.\n"
-            "Run the validation commands in docs/contracts.md and verify 375px & 1280px viewports for UI work.\n"
-            "End your report with:\nPROOF_URL: <branch/preview/screenshot link>\nPROOF_NOTE: <1-2 sentence summary of verified checks>"
+            "Read AGENTS.md, docs/contracts.md, and PROJECT_MEMORY.md completely before writing any code.\n"
+            "Obey the 3-Critic Formula (Kvinna till Kvinna 55% + Malala Fund 35% + KAF Sweden 10%) and 6 Anti-AI-Slop rules.\n"
+            "Check out your assigned branch part-<name> from main and edit ONLY your owned files for <TASK_ID>.\n"
+            "Verify 375px mobile and 1280px desktop viewports and run `py build_plan.py --validate`.\n"
+            "End your report with:\nPROOF_URL: <branch/preview/screenshot link>\nPROOF_NOTE: <1-2 sentence verified summary>"
         ),
         "FIX_PROMPT": (
             "Read AGENTS.md and docs/contracts.md.\n"
-            "On branch part-<name>, fix the following failing check or review comment for <TASK_ID>: <ISSUE>.\n"
-            "Do not touch files outside your ownership. Re-run all validation commands and end with PROOF_URL: and PROOF_NOTE:."
+            "On branch part-<name>, fix the following failing check or 3-Critic review item for <TASK_ID>: <ISSUE>.\n"
+            "Do not touch files outside your ownership or weaken checks. Re-run validation and output PROOF_URL: and PROOF_NOTE:."
         ),
         "REVIEW_PROMPT": (
-            "Act as Critic Reviewer (Raj) for <TASK_ID> on branch part-<name>.\n"
-            "Inspect git diff main...part-<name> against AGENTS.md and docs/contracts.md:\n"
-            "1) Only owned files modified\n2) Zero hardcoded colors/copy\n3) Zero invented APIs/env vars\n4) PROOF_URL & PROOF_NOTE verified.\n"
+            "Act as 3-Critic Reviewer (Raj) for <TASK_ID> on branch part-<name>.\n"
+            "Audit git diff main...part-<name> against AGENTS.md and docs/contracts.md:\n"
+            "1) Only owned files modified\n2) Zero hardcoded colors/copy\n3) Zero AI-slop patterns (pill badges, filler stat cards, synthetic gradients)\n"
+            "4) Authentic Bangladesh green/red + Swedish Ideell förening trust\n5) PROOF_URL & PROOF_NOTE verified.\n"
             "Approve for merge or return a FIX_PROMPT."
         ),
         "PROOF_PROMPT": (
@@ -142,47 +145,24 @@ TASKS: list[dict[str, Any]] = [
         "phase": 0,
         "startDay": 1,
         "spanDays": 2,
-        "title": "Initialize Repo, Shared Core Tokens & SITE_CONFIG",
+        "title": "Lock Nordic-Bangladesh Design Tokens & Master SITE_CONFIG",
         "crit": True,
         "needs": [],
         "soft": [],
-        "ownedFiles": [".env.example", "css/variables.css", "js/config.js", "index.html"],
+        "ownedFiles": [".env.example", "css/variables.css", "js/config.js", "docs/contracts.md"],
         "steps": [
-            "Initialize Git repo on main and create .env.example from docs/contracts.md.",
-            "Create css/variables.css with BAWSIS green/red/gold tokens, spacing, radii, and fonts.",
-            "Create js/config.js (window.SITE_CONFIG) with official copy, roadmap, and media paths.",
-            "Create index.html with the 6 mount IDs (#site-header, #hero, #about, #future-roadmap, #activities, #site-footer).",
+            "Lock css/variables.css with warm ivory canvas (#f7f4ed), Bangladesh bottle green (#006a4e), flag crimson (#c8102e), antique brass (#b48a3c), and Newsreader / Plus Jakarta Sans / IBM Plex Mono.",
+            "Lock js/config.js (window.SITE_CONFIG) with Skatteverket Org. nr. 802558-3322, Stadgar aims/principles, Founder Jakia Parvin, live Facebook URL, 6 curated photos (updates%20pics/), 2 videos, and $1/$2/Custom donate config.",
+            "Verify zero hardcoded secrets and confirm contracts match all 5 pages.",
         ],
-        "expect": "index.html loads css/variables.css and js/config.js with zero console errors.",
-        "proof_hint": "Commit SHA on main + screenshot of loaded SITE_CONFIG in DevTools.",
+        "expect": "All 5 pages load css/variables.css and window.SITE_CONFIG cleanly with zero console errors.",
+        "proof_hint": "Commit SHA on main + DevTools verification of window.SITE_CONFIG.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. On branch main, create .env.example, css/variables.css, "
-            "js/config.js (window.SITE_CONFIG), and index.html with #site-header, #hero, #about, #future-roadmap, "
-            "#activities, and #site-footer. Verify zero console errors and output PROOF_URL and PROOF_NOTE."
-        ),
-    },
-    {
-        "id": "P0-B-01",
-        "owner": "B",
-        "phase": 0,
-        "startDay": 1,
-        "spanDays": 2,
-        "title": "Provision Supabase Schema, RLS & vercel.json",
-        "crit": True,
-        "needs": ["P0-RAJ-01"],
-        "soft": [],
-        "ownedFiles": ["docs/supabase_schema.sql", "vercel.json"],
-        "steps": [
-            "Write idempotent SQL migration for events and memberships tables matching docs/contracts.md.",
-            "Enable Row Level Security (public read on published events, insert-only on memberships).",
-            "Create vercel.json routing static files and /api/* to api/index.py.",
-        ],
-        "expect": "Idempotent SQL runs twice cleanly; vercel.json parses as valid JSON.",
-        "proof_hint": "Supabase table screenshot + vercel.json commit link.",
-        "prompt": (
-            "Read AGENTS.md and docs/contracts.md. On branch part-b-infra, write idempotent Supabase SQL for "
-            "events and memberships with RLS, and create vercel.json. Never commit service role keys. "
-            "Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. On branch part-raj-core, verify and lock css/variables.css "
+            "(Nordic Academic Editorial + Bangladesh bottle green & crimson tokens) and js/config.js (window.SITE_CONFIG "
+            "with verified Skatteverket Org. nr. 802558-3322, Founder Jakia Parvin, live Facebook URL, 6 curated photos in "
+            "updates%20pics/, 2 videos, Cultural Showcase & Employment Support roadmap, and $1/$2/Custom donate presets). "
+            "Run `py build_plan.py --validate` and end with PROOF_URL and PROOF_NOTE."
         ),
     },
     {
@@ -191,22 +171,46 @@ TASKS: list[dict[str, Any]] = [
         "phase": 0,
         "startDay": 1,
         "spanDays": 2,
-        "title": "Design Clean BAWSIS SVG Logo & Audit Media",
+        "title": "Finalize Human-Hands Unity Emblem & Curated Media Audit",
+        "crit": True,
+        "needs": [],
+        "soft": [],
+        "ownedFiles": ["assets/branding/logo-emblem.jpg"],
+        "steps": [
+            "Verify assets/branding/logo-emblem.jpg (6 diverse South Asian women's hands with bangles clasped over crimson sun, waving Bangladesh flags, BAWSIS, and accurately spelled ribbon).",
+            "Audit all 6 curated photos in assets/events/anniversary-2026/updates pics/, 2 videos in videos/, and Founder Jakia Parvin portrait in assets/extra/ without modifying read-only originals.",
+            "Confirm crisp readability at 44px navbar size and 160px institutional seal size.",
+        ],
+        "expect": "Unity emblem is razor-sharp with zero spelling errors or watermarks; all active media paths verified.",
+        "proof_hint": "Side-by-side preview of emblem at 44px and 160px + media audit note.",
+        "prompt": (
+            "Read AGENTS.md and docs/contracts.md. On branch part-a-brand, verify assets/branding/logo-emblem.jpg "
+            "(human-hands unity emblem) at both small navbar and large seal sizes, and audit all 6 active photos in "
+            "assets/events/anniversary-2026/updates pics/, 2 videos, and Jakia Parvin's portrait in assets/extra/. "
+            "Never modify read-only originals. Output PROOF_URL and PROOF_NOTE."
+        ),
+    },
+    {
+        "id": "P0-B-01",
+        "owner": "B",
+        "phase": 0,
+        "startDay": 1,
+        "spanDays": 2,
+        "title": "Provision Supabase Schema (Free Membership/Events) & Vercel Config",
         "crit": False,
         "needs": [],
-        "soft": ["P0-RAJ-01"],
-        "ownedFiles": ["assets/branding/logo.svg"],
+        "soft": [],
+        "ownedFiles": ["docs/supabase_schema.sql", "vercel.json"],
         "steps": [
-            "Inspect assets/branding/logo-poster-ref.jpeg (read-only) for motif inspiration.",
-            "Create assets/branding/logo.svg in green/red/gold with crisp vector typography and zero watermarks.",
-            "Verify all 8 photos and 2 videos in assets/events/anniversary-2026/ match PROJECT_MEMORY.md.",
+            "Verify idempotent docs/supabase_schema.sql for events and memberships tables with public-read RLS and free-membership schema.",
+            "Verify vercel.json routes /api/* to api/index.py and serves static dist/ output.",
         ],
-        "expect": "logo.svg renders crisply at 32px and 240px; original ref/event files untouched.",
-        "proof_hint": "Preview screenshot of logo.svg on light and dark backgrounds.",
+        "expect": "SQL migration is idempotent and vercel.json passes validation cleanly.",
+        "proof_hint": "Branch commit link + SQL/JSON validation output.",
         "prompt": (
-            "Read AGENTS.md and PROJECT_MEMORY.md. On branch part-a-brand, create assets/branding/logo.svg "
-            "inspired by logo-poster-ref.jpeg (green/red/gold, no watermarks). Do NOT modify *-ref.* or "
-            "assets/events/ files. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. On branch part-b-infra, verify docs/supabase_schema.sql "
+            "(idempotent events & memberships tables + RLS) and vercel.json (dist/ + /api/index.py rewrite). "
+            "Never commit secrets. Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
@@ -215,45 +219,50 @@ TASKS: list[dict[str, Any]] = [
         "phase": 1,
         "startDay": 3,
         "spanDays": 2,
-        "title": "Build Responsive Navbar & Hero Section",
+        "title": "Build Home Page, Editorial Masthead & Founder Spotlight",
         "crit": True,
         "needs": ["P0-RAJ-01", "P0-A-01"],
         "soft": [],
-        "ownedFiles": ["css/header-hero.css", "js/header-hero.js"],
+        "ownedFiles": ["index.html", "css/header-hero.css", "js/header-hero.js"],
         "steps": [
-            "Create css/header-hero.css using only var(--*) tokens from css/variables.css.",
-            "Create js/header-hero.js rendering logo.svg, nav links, and hero CTA into #site-header and #hero.",
-            "Verify mobile layout at 375px and desktop layout at 1280px.",
+            "Build sticky editorial masthead (#site-header) with green/crimson heritage hairline, crisp emblem, active-page underline, and mobile drawer.",
+            "Build asymmetric Hero (#hero) featuring the curated unity group photo, Skatteverket Org. nr. kicker, and dignified CTAs (zero AI-slop stat boxes).",
+            "Build Manifesto Band (#home-manifesto), Founder Jakia Parvin Spotlight (#home-founder using her portrait from assets/extra/), 3 hairline Academic Pillars (#home-pillars), and Archive Spotlight (#home-spotlight).",
         ],
-        "expect": "Zero horizontal overflow at 375px; zero hardcoded colors or copy.",
-        "proof_hint": "375px and 1280px screenshots + branch part-a-hero.",
+        "expect": "index.html embodies Kvinna till Kvinna + Malala Fund editorial craft with zero overflow at 375px and 1280px.",
+        "proof_hint": "Desktop (1280px) & mobile (375px) screenshots of index.html.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. On branch part-a-hero, create css/header-hero.css and "
-            "js/header-hero.js only. Render #site-header and #hero from window.SITE_CONFIG and "
-            "assets/branding/logo.svg using var(--*) tokens. Verify 375px & 1280px. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. On branch part-a-home, implement index.html, css/header-hero.css, "
+            "and js/header-hero.js following the 3-Critic Formula (Kvinna till Kvinna 55% + Malala Fund 35% + KAF 10%). "
+            "Feature Founder Jakia Parvin's portrait from assets/extra/ prominently in #home-founder, use var(--*) tokens "
+            "and window.SITE_CONFIG exclusively, and ban all AI-slop patterns (no pill eyebrows, no 3-column stat boxes). "
+            "Verify 375px & 1280px. Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
         "id": "P1-A-02",
         "owner": "A",
         "phase": 1,
-        "startDay": 3,
+        "startDay": 4,
         "spanDays": 2,
-        "title": "Build About, Mission & Future Expansion Cards",
+        "title": "Build About, Official Charter (Stadgar) & Roadmap Ledger",
         "crit": False,
-        "needs": ["P0-RAJ-01"],
+        "needs": ["P0-RAJ-01", "P0-A-01"],
         "soft": [],
-        "ownedFiles": ["css/about-roadmap.css", "js/about-roadmap.js"],
+        "ownedFiles": ["about.html", "css/about-roadmap.css", "js/about-roadmap.js"],
         "steps": [
-            "Create css/about-roadmap.css using var(--*) tokens.",
-            "Create js/about-roadmap.js rendering window.SITE_CONFIG.about into #about and roadmap into #future-roadmap.",
+            "Build About page banner, Official Purpose spread, and Skatteverket Institutional Seal box (Org. nr. 802558-3322, Ideell förening, Sollentuna, Stockholm).",
+            "Build Founder Jakia Parvin editorial spread, 2-column numbered Chartered Aims (all 10 Stadgar aims), 5 Guiding Principles, and Free Membership callout.",
+            "Build Looking Ahead Editorial Ledger (#future-roadmap) featuring Cultural Showcase & Employment Support (no generic 2x2 rounded cards).",
         ],
-        "expect": "Accessible headings and responsive card grid at 375px and 1280px.",
-        "proof_hint": "Screenshot of About & Roadmap sections + branch part-a-about.",
+        "expect": "about.html communicates unmistakable Swedish academic & legal credibility with zero hardcoded copy.",
+        "proof_hint": "Desktop & mobile screenshots of about.html.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. On branch part-a-about, create css/about-roadmap.css and "
-            "js/about-roadmap.js only. Populate #about and #future-roadmap from window.SITE_CONFIG. "
-            "Verify 375px & 1280px. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. On branch part-a-about, build about.html, css/about-roadmap.css, "
+            "and js/about-roadmap.js rendering official Skatteverket governance, Founder Jakia Parvin spotlight, "
+            "all 10 Stadgar aims, 5 principles, free membership, and the horizontal Editorial Ledger roadmap "
+            "(including Cultural Showcase & Employment Support). Use var(--*) and window.SITE_CONFIG only. "
+            "Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
@@ -262,22 +271,23 @@ TASKS: list[dict[str, Any]] = [
         "phase": 1,
         "startDay": 5,
         "spanDays": 2,
-        "title": "Build 1st Anniversary 2026 Photo & Video Showcase",
+        "title": "Build Activities Archive, Magazine Photo Essay & Cultural Preview",
         "crit": True,
         "needs": ["P0-RAJ-01", "P0-A-01"],
         "soft": [],
-        "ownedFiles": ["css/activities.css", "js/activities.js"],
+        "ownedFiles": ["activities.html", "css/activities.css", "js/activities.js"],
         "steps": [
-            "Create css/activities.css for responsive photo grid, lightbox modal, and video cards.",
-            "Create js/activities.js rendering window.SITE_CONFIG.activities into #activities.",
-            "Verify Escape key closes lightbox and all 8 photos + 2 videos load with HTTP 200.",
+            "Build scalable Archive page with category filters (All, Community Milestones, Cultural Showcase, Career & Upcoming).",
+            "Render Entry #01 with ONLY the 6 curated photos in updates%20pics/ in an equal-height asymmetric magazine grid + keyboard-accessible Lightbox (Esc, Left, Right).",
+            "Render the 2 existing videos with preload='none' and updated posters, plus the Cultural Showcase & Employment Support open-call notice.",
         ],
-        "expect": "All 8 photos and 2 videos play/open cleanly with zero 404 console errors.",
-        "proof_hint": "DevTools Network screenshot showing 0 404s + lightbox screenshot.",
+        "expect": "All 6 curated photos and 2 videos load with zero 404s, equal-height row 1, and working lightbox.",
+        "proof_hint": "Screenshots of magazine grid, open lightbox, and working category filters.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. On branch part-a-activities, create css/activities.css and "
-            "js/activities.js only. Render #activities from window.SITE_CONFIG.activities referencing read-only "
-            "media in assets/events/anniversary-2026/. Verify 0 404s at 375px & 1280px. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. On branch part-a-activities, build activities.html, css/activities.css, "
+            "and js/activities.js rendering scalable archive entries from window.SITE_CONFIG.activities, category filters, "
+            "the 6 curated photos in updates%20pics/ with equal-height magazine layout + keyboard lightbox, 2 videos "
+            "(preload='none'), and Cultural Showcase / Employment Support preview. Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
@@ -285,46 +295,49 @@ TASKS: list[dict[str, Any]] = [
         "owner": "B",
         "phase": 1,
         "startDay": 3,
-        "spanDays": 3,
-        "title": "Build Supabase Client & Membership/Event Sync",
+        "spanDays": 2,
+        "title": "Build Frictionless $1/$2/Custom Support & Donate Page",
         "crit": True,
-        "needs": ["P0-B-01"],
+        "needs": ["P0-RAJ-01"],
         "soft": [],
-        "ownedFiles": ["js/supabase-client.js"],
+        "ownedFiles": ["donate.html", "css/donate.css", "js/donate.js"],
         "steps": [
-            "Create js/supabase-client.js reading window.SITE_CONFIG.supabaseUrl and public SUPABASE_ANON_KEY.",
-            "Implement graceful fallback to window.SITE_CONFIG.activities when offline or unconfigured.",
-            "Add membership interest form handler posting to memberships table.",
+            "Build USD/EUR/SEK/BDT currency switcher and small-donor preset buttons ($1, $2, $5, $10, $25, $50) plus an always-visible custom amount input.",
+            "Build inline payment method selector (Card/PayPal, Swish Sweden, Bank/IBAN Wire) with live dynamic transfer reference and zero redirect loops to contact.html.",
+            "Wire copy-to-clipboard buttons for IBAN/SWIFT/Swish/Reference and configurable Stripe/PayPal checkout links in js/config.js.",
         ],
-        "expect": "Works both with live Supabase credentials and in offline static mode without errors.",
-        "proof_hint": "Console log / network trace of events fetch and memberships insert.",
+        "expect": "A real human can enter $1, $2, or any custom amount and complete/copy their transfer in 2 clicks on-page.",
+        "proof_hint": "Screenshot of $2 custom flow + live generated transfer reference.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. On branch part-b-supabase, create js/supabase-client.js only. "
-            "Use SUPABASE_ANON_KEY only (never service role key) with clean fallback to window.SITE_CONFIG when "
-            "offline. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. On branch part-b-donate, build donate.html, css/donate.css, "
+            "and js/donate.js supporting effortless micro-donations ($1, $2, $5, $10, $25, $50) and always-visible custom "
+            "amounts in USD/EUR/SEK/BDT, inline payment method toggle (Card/PayPal, Swish, Bank/IBAN), live copyable "
+            "transfer references, and zero redirect loops to contact.html. Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
         "id": "P1-B-02",
         "owner": "B",
         "phase": 1,
-        "startDay": 5,
+        "startDay": 4,
         "spanDays": 2,
-        "title": "Build Contact Footer & Downloadable QR Code Card",
-        "crit": False,
-        "needs": ["P0-RAJ-01"],
+        "title": "Build Contact Page, Editorial Footer, Canonical QR Studio & Supabase Client",
+        "crit": True,
+        "needs": ["P0-RAJ-01", "P0-B-01"],
         "soft": [],
-        "ownedFiles": ["css/footer-qr.css", "js/footer-qr.js"],
+        "ownedFiles": ["contact.html", "css/footer-qr.css", "js/footer-qr.js", "js/supabase-client.js"],
         "steps": [
-            "Create css/footer-qr.css using var(--*) tokens.",
-            "Create js/footer-qr.js rendering window.SITE_CONFIG.contact and a live QR code with Download PNG.",
+            "Build Contact page (#contact-page) with official channels ledger (live Facebook link, Org. nr. 802558-3322, Sollentuna Stockholm, committee email placeholder) and membership/partnership guidance.",
+            "Ensure QR generator encodes the canonical site root URL (not /contact.html) with crisp PNG download and Copy Link button.",
+            "Build shared editorial #site-footer across all 5 pages and verify js/supabase-client.js graceful fallback when keys are absent.",
         ],
-        "expect": "QR code encodes active URL and downloads cleanly as PNG.",
-        "proof_hint": "Downloaded QR PNG + 375px footer screenshot.",
+        "expect": "QR canvas renders canonical homepage URL, downloads PNG cleanly, and footer works across all 5 pages.",
+        "proof_hint": "Screenshot of Contact page QR Studio + downloaded PNG verification.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. On branch part-b-footer, create css/footer-qr.css and "
-            "js/footer-qr.js only. Render #site-footer from window.SITE_CONFIG.contact and a downloadable QR code "
-            "for the live URL. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. On branch part-b-contact-qr, build contact.html, css/footer-qr.css, "
+            "js/footer-qr.js, and verify js/supabase-client.js. Render official channels (including BAWSIS Facebook), "
+            "canonical homepage QR code with PNG download & Copy Link, and shared #site-footer using var(--*) and "
+            "window.SITE_CONFIG only. Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
@@ -333,44 +346,45 @@ TASKS: list[dict[str, Any]] = [
         "phase": 2,
         "startDay": 7,
         "spanDays": 2,
-        "title": "Critic Audit & Merge All part-* Branches to main",
+        "title": "3-Critic Diff Audit, Branch Merges & SEO Files",
         "crit": True,
         "needs": ["P1-A-01", "P1-A-02", "P1-A-03", "P1-B-01", "P1-B-02"],
         "soft": [],
-        "ownedFiles": ["index.html"],
+        "ownedFiles": ["robots.txt", "sitemap.xml", "build_plan.py"],
         "steps": [
-            "Inspect git diff of each part-* branch for file-scope violations or hardcoded tokens/copy.",
-            "Merge approved branches into main and wire <link>/<script> tags in index.html.",
+            "Run 3-Critic diff review (Cultural Heritage, Swedish Institutional Trust, Anti-AI-Slop UX) on every part-* branch.",
+            "Merge approved branches into main and verify robots.txt + sitemap.xml list all 5 pages.",
+            "Run `py build_plan.py --validate` and confirm dist/ contains all 5 HTML pages, SEO files, assets, and Mission Control.",
         ],
-        "expect": "main renders the complete BAWSIS site with zero console errors.",
-        "proof_hint": "Merge commit SHAs + full-page screenshot on main.",
+        "expect": "main is green, zero file-scope or anti-slop violations, and dist/ assembles cleanly.",
+        "proof_hint": "Merge commit SHAs + `py build_plan.py --validate` output.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. Review all part-* branches for file-scope and zero-hardcoding "
-            "compliance, merge into main, and verify full BAWSIS page at 375px and 1280px. "
+            "Read AGENTS.md and docs/contracts.md. As Lead (Raj), perform 3-Critic review of all Phase 1 branches, "
+            "merge approved PRs to main, verify robots.txt and sitemap.xml, and run `py build_plan.py --validate`. "
             "Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
-        "id": "P2-B-02",
+        "id": "P2-B-01",
         "owner": "B",
         "phase": 2,
         "startDay": 7,
         "spanDays": 2,
-        "title": "Wire Mission Control Backend & Generator",
+        "title": "Verify Mission Control FastAPI + Upstash Redis / Memory Fallback",
         "crit": False,
         "needs": ["P0-B-01"],
-        "soft": ["P2-RAJ-01"],
-        "ownedFiles": ["build_plan.py", "api/index.py", "requirements.txt", "public/index.html"],
+        "soft": ["P1-B-02"],
+        "ownedFiles": ["api/index.py", "requirements.txt", "public/index.html"],
         "steps": [
-            "Implement build_plan.py with DAG validation generating public/plan_data.json.",
-            "Implement api/index.py (FastAPI + Upstash Redis REST + in-memory fallback) for /api/health, /api/state, /api/action.",
+            "Verify api/index.py (/api/health, /api/state, /api/action) works with Upstash Redis and falls back cleanly to in-memory store.",
+            "Confirm public/index.html renders all 13 v2 tasks from public/plan_data.json with working DAG, Gantt, and Prompt Drawer.",
         ],
-        "expect": "python build_plan.py --validate exits 0; /api/health returns 200.",
-        "proof_hint": "Terminal output of build_plan.py --validate and GET /api/state.",
+        "expect": "`py -m py_compile build_plan.py api/index.py` exits 0 and /api/health returns 200.",
+        "proof_hint": "py_compile output + /api/health 200 response.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. Implement build_plan.py, api/index.py, requirements.txt, and "
-            "public/index.html matching all contracts. Ensure Redis falls back to in-memory store when env vars "
-            "are absent. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. On branch part-b-mc, verify api/index.py, requirements.txt, "
+            "and public/index.html sync cleanly with the updated 13-task public/plan_data.json. Run py_compile "
+            "and test /api/health. Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
@@ -379,21 +393,21 @@ TASKS: list[dict[str, Any]] = [
         "phase": 3,
         "startDay": 9,
         "spanDays": 1,
-        "title": "Responsive QA, Media 404 Audit & Client Revisions",
+        "title": "Human-Flow Browser QA (375px Mobile & 1280px Desktop)",
         "crit": True,
         "needs": ["P2-RAJ-01"],
         "soft": [],
-        "ownedFiles": ["css/header-hero.css", "css/about-roadmap.css", "css/activities.css"],
+        "ownedFiles": ["css/header-hero.css", "css/activities.css", "css/donate.css"],
         "steps": [
-            "Test 375px mobile and 1280px desktop viewports across all 6 sections.",
-            "Verify all 8 photos and 2 videos load with zero 404s and apply up to 2 client revision rounds.",
+            "Test every single page like a real human at 375px mobile and 1280px desktop: navigation, mobile menu, Founder Spotlight, photo lightbox, category filters, and $1/$2/Custom donate flow.",
+            "Verify zero console errors, zero 404s, zero horizontal overflow, and crisp emblem/portrait framing.",
         ],
-        "expect": "Zero layout overflow, zero broken media, client copy confirmed.",
-        "proof_hint": "Mobile + desktop screenshots + DevTools console clean capture.",
+        "expect": "All 5 pages pass human-flow QA on desktop and mobile with zero regressions.",
+        "proof_hint": "QA checklist + desktop & mobile screenshots across all 5 pages.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. Audit main at 375px and 1280px, confirm zero 404s on "
-            "assets/events/anniversary-2026/, and apply approved client copy updates via js/config.js. "
-            "Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. Serve dist/ locally (`py -m http.server 8091 -d dist`) and test "
+            "all 5 pages like a real human at 375px and 1280px (including $1/$2/Custom donation flow, lightbox, and QR). "
+            "Fix any visual bugs in owned CSS only. Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
@@ -402,20 +416,21 @@ TASKS: list[dict[str, Any]] = [
         "phase": 3,
         "startDay": 9,
         "spanDays": 1,
-        "title": "Staging Env, Supabase RLS & Mission Control E2E Check",
-        "crit": False,
-        "needs": ["P2-RAJ-01", "P2-B-02"],
+        "title": "Committee Real Email, Swish/IBAN/Stripe & Staging Verification",
+        "crit": True,
+        "needs": ["P2-RAJ-01", "P2-B-01"],
         "soft": [],
-        "ownedFiles": ["vercel.json", "api/index.py"],
+        "ownedFiles": ["js/config.js", "vercel.json"],
         "steps": [
-            "Verify Vercel preview env vars (SUPABASE_URL, SUPABASE_ANON_KEY, UPSTASH_REDIS_*).",
-            "Test Mission Control /api/health, /api/state, and /api/action persistence.",
+            "Plug in confirmed BAWSIS committee email, official IBAN/SWIFT, Swish number, and Stripe/PayPal payment link into js/config.js once provided by Jakia Parvin.",
+            "Verify Vercel preview deployment serves all 5 pages, /mission-control, and /api/health with zero errors.",
         ],
-        "expect": "All endpoints return 200; state persists across reloads.",
-        "proof_hint": "curl / browser network log of /api/action -> /api/state.",
+        "expect": "All committee placeholders replaced with verified live credentials; preview deployment green.",
+        "proof_hint": "Vercel preview URL + /api/health 200 screenshot.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. Verify Vercel preview env vars, Supabase RLS, and "
-            "Mission Control /api/health + /api/state + /api/action roundtrip. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. Update js/config.js with committee-confirmed email, IBAN/SWIFT, "
+            "Swish, and Stripe/PayPal checkout URL (never commit private keys), and verify Vercel preview deployment "
+            "across all 5 pages and /api/health. Output PROOF_URL and PROOF_NOTE."
         ),
     },
     {
@@ -424,21 +439,22 @@ TASKS: list[dict[str, Any]] = [
         "phase": 4,
         "startDay": 10,
         "spanDays": 1,
-        "title": "Production Vercel Deploy, Live QR Verification & Handover",
+        "title": "Production Vercel Deploy, Live QR Scan & Launch Handover",
         "crit": True,
         "needs": ["P3-A-01", "P3-B-01"],
         "soft": [],
         "ownedFiles": ["js/config.js", "docs/decision_log.md"],
         "steps": [
-            "Deploy main to Vercel production and set siteUrl in js/config.js.",
-            "Scan live QR code on mobile to confirm it resolves to the production URL.",
-            "Log final launch entry in docs/decision_log.md.",
+            "Set production siteUrl in js/config.js, rebuild dist/, and deploy to Vercel production (`vercel --prod`).",
+            "Scan the live canonical QR code on a real mobile phone to verify it opens the BAWSIS homepage cleanly.",
+            "Record final v2 launch deployment ID and verification summary in docs/decision_log.md.",
         ],
-        "expect": "Live production URLs (BAWSIS + Mission Control) return 200 with zero errors.",
-        "proof_hint": "Production URL + mobile QR scan screenshot.",
+        "expect": "Live production BAWSIS v2 (all 5 pages) & Mission Control return 200 with zero errors.",
+        "proof_hint": "Production URL + mobile QR scan proof + decision_log.md entry.",
         "prompt": (
-            "Read AGENTS.md and docs/contracts.md. Deploy main to Vercel production, verify live BAWSIS URL "
-            "and QR code download/scan, and update docs/decision_log.md. Output PROOF_URL and PROOF_NOTE."
+            "Read AGENTS.md and docs/contracts.md. Deploy main to Vercel production (`vercel --prod`), verify all "
+            "5 live BAWSIS pages, live QR code scan, and /api/health, and log launch in docs/decision_log.md. "
+            "Output PROOF_URL and PROOF_NOTE."
         ),
     },
 ]
@@ -505,7 +521,6 @@ def build_plan(validate_only: bool = False) -> int:
 
     print(f"DAG validation passed: {len(TASKS)} tasks, 0 cycles, 0 invalid/backward links.")
     if validate_only:
-        # Also write plan_data.json idempotently so Vercel buildCommand produces it
         pass
 
     PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
@@ -522,7 +537,7 @@ def build_plan(validate_only: bool = False) -> int:
         shutil.rmtree(DIST_DIR)
     DIST_DIR.mkdir(parents=True, exist_ok=True)
 
-    for rel_file in ("index.html",):
+    for rel_file in ("index.html", "about.html", "activities.html", "donate.html", "contact.html", "robots.txt", "sitemap.xml"):
         src = ROOT_DIR / rel_file
         if src.exists():
             shutil.copy2(src, DIST_DIR / rel_file)

@@ -1,11 +1,8 @@
 /* ==========================================================================
-   BAWSIS — About, Mission & Future Expansion Styles
-   Strictly consumes design tokens (var(--*)) from css/variables.css.
+   BAWSIS — About, Founder Spotlight, Charter & Editorial Roadmap Ledger
+   Strictly consumes tokens from css/variables.css.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   Shared Section Layout
-   -------------------------------------------------------------------------- */
 #about,
 #future-roadmap {
   scroll-margin-top: var(--header-height);
@@ -14,17 +11,333 @@
 
 #about {
   background-color: var(--color-bg);
-  padding: var(--space-3xl) 0;
 }
 
-#future-roadmap {
-  background-color: var(--color-surface-muted);
-  border-top: 1px solid var(--color-border);
+/* Editorial Page Banner */
+.page-banner {
+  background-color: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+}
+
+.page-banner__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--container-pad) var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.page-banner__heading {
+  margin: 0;
+  max-width: 24ch;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.015em;
+  color: var(--color-primary-dark);
+}
+
+.page-banner__subtitle {
+  margin: 0;
+  max-width: 64ch;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-muted);
+}
+
+/* Main About Container */
+.about__container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-3xl) var(--container-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xl);
+}
+
+/* Mission + Seal Editorial Spread */
+.about__spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.about__mission-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.about__section-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  color: var(--color-primary-dark);
+}
+
+.about__mission-text {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text);
+  max-width: 64ch;
+}
+
+.about__seal-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.about__seal-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.about__seal-img {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-accent-gold);
+  object-fit: cover;
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.about__seal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.about__seal-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-dark);
+}
+
+.about__seal-org {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-red);
+}
+
+.about__seal-legal {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-muted);
+}
+
+/* Founder Spotlight — Jakia Parvin */
+.founder-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+  align-items: center;
+  padding: var(--space-xl);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent-red);
+}
+
+.founder-spread__media {
+  margin: 0;
+}
+
+.founder-spread__photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid var(--color-border);
+}
+
+.founder-spread__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.founder-spread__quote {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-style: italic;
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-snug);
+  color: var(--color-primary-dark);
+}
+
+.founder-spread__bio {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-muted);
+}
+
+.founder-spread__signature {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+  width: 100%;
+}
+
+.founder-spread__name {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-dark);
+}
+
+.founder-spread__role {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-red);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Official Aims & Principles (Charter Section) */
+.charter-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding-top: var(--space-2xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.charter-block__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: 64ch;
+}
+
+.charter-block__subtitle {
+  margin: 0;
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+}
+
+.charter-aims {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md) var(--space-2xl);
+}
+
+.charter-aims__item {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+  align-items: baseline;
+}
+
+.charter-aims__num {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-red);
+}
+
+.charter-aims__text {
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-text);
+}
+
+/* Principles & Free Membership Split */
+.principles-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  padding-top: var(--space-xl);
+}
+
+.principles-list {
+  list-style: none;
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.principles-list__item {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.principles-list__item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+}
+
+.membership-callout {
+  padding: var(--space-xl);
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-inverse);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+.membership-callout__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-inverse);
+}
+
+.membership-callout__text {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-primary-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Future Roadmap — Editorial Ledger (#future-roadmap)
+   -------------------------------------------------------------------------- */
+#future-roadmap {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
   padding: var(--space-3xl) 0;
 }
 
-.about-roadmap__container {
+.roadmap__container {
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 0 var(--container-pad);
@@ -33,215 +346,80 @@
   gap: var(--space-2xl);
 }
 
-.about-roadmap__header {
+.roadmap__header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-sm);
-  max-width: 68ch;
+  max-width: 64ch;
 }
 
-.about-roadmap__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-2xs) var(--space-md);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.about-roadmap__heading {
+.roadmap__heading {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-tight);
   color: var(--color-primary-dark);
 }
 
-.about-roadmap__subtitle {
+.roadmap__subtitle {
   margin: 0;
   font-size: var(--font-size-base);
   line-height: var(--line-height-relaxed);
   color: var(--color-text-muted);
 }
 
-/* --------------------------------------------------------------------------
-   About — Mission Callout & Pillars (#about)
-   -------------------------------------------------------------------------- */
-.about__mission {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-left: 4px solid var(--color-accent-gold);
-  border-radius: var(--radius-lg);
-  padding: var(--space-xl);
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.about__mission-title {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-family: var(--font-heading);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-snug);
-  color: var(--color-primary);
-}
-
-.about__mission-accent {
-  width: var(--space-md);
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-accent-red);
-  flex-shrink: 0;
-}
-
-.about__mission-text {
-  margin: 0;
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-relaxed);
-  color: var(--color-text);
-  max-width: 78ch;
-}
-
-.about__pillars {
+.roadmap__ledger {
   list-style: none;
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.roadmap__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
-}
-
-.about__pillar-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-top: 3px solid var(--color-primary);
-  border-radius: var(--radius-lg);
-  padding: var(--space-lg);
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
   gap: var(--space-sm);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  padding: var(--space-lg) 0;
+  border-bottom: 1px solid var(--color-border);
+  align-items: baseline;
 }
 
-.about__pillar-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.about__pillar-index {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--space-xl);
-  height: var(--space-xl);
-  border-radius: var(--radius-full);
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-}
-
-.about__pillar-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-snug);
-  color: var(--color-primary-dark);
-}
-
-.about__pillar-desc {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-relaxed);
-  color: var(--color-text-muted);
-}
-
-/* --------------------------------------------------------------------------
-   Future Expansion & Roadmap (#future-roadmap)
-   -------------------------------------------------------------------------- */
-.roadmap__grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
-}
-
-.roadmap__card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-lg);
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.roadmap__card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-border-strong);
-}
-
-.roadmap__card-top {
+.roadmap__meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-
-.roadmap__phase {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-2xs) var(--space-sm);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.04em;
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
-  border: 1px solid var(--color-border-strong);
-}
-
-.roadmap__phase[data-phase="upcoming"] {
-  background-color: var(--color-accent-gold-soft);
-  color: var(--color-primary-dark);
-  border-color: var(--color-accent-gold);
+  gap: var(--space-md);
 }
 
 .roadmap__step {
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
+}
+
+.roadmap__phase {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-primary-dark);
+}
+
+.roadmap__phase[data-phase="upcoming"] {
+  border-color: var(--color-accent-red);
+  color: var(--color-accent-red);
+  background-color: var(--color-accent-red-soft);
 }
 
 .roadmap__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-snug);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-primary-dark);
 }
 
@@ -252,43 +430,32 @@
   color: var(--color-text-muted);
 }
 
-/* --------------------------------------------------------------------------
-   Responsive Breakpoints
-   -------------------------------------------------------------------------- */
+/* Responsive Breakpoints */
 @media (min-width: 768px) {
-  .about-roadmap__heading {
-    font-size: var(--font-size-3xl);
-  }
-
-  .about-roadmap__subtitle {
-    font-size: var(--font-size-lg);
-  }
-
-  .about__pillars {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .roadmap__grid {
+  .charter-aims {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .principles-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+
+  .roadmap__row {
+    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: var(--space-xl);
+    padding: var(--space-xl) 0;
   }
 }
 
 @media (min-width: 1024px) {
-  #about,
-  #future-roadmap {
-    padding: var(--space-4xl) 0;
+  .about__spread {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: var(--space-3xl);
   }
 
-  .about__mission {
+  .founder-spread {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-3xl);
     padding: var(--space-2xl);
-  }
-
-  .about__mission-text {
-    font-size: var(--font-size-lg);
-  }
-
-  .about__pillar-card,
-  .roadmap__card {
-    padding: var(--space-xl);
   }
 }
