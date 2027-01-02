@@ -41,17 +41,17 @@
 ## Gantt-Style Project Plan (10-Day Target)
 | Phase | Task | Days 1–2 | Days 3–4 | Days 5–7 | Days 8–9 | Day 10 | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **1. Discovery** | Confirm official name, About text, contacts & socials | ████ | | | | | **Done** |
-| **2. Branding** | Design clean SVG/PNG logo & pick color palette | | ████ | | | | **In Progress** |
-| **3. Build** | Code responsive front page + 1-year showcase | | | ██████ | | | Pending |
-| **4. Review** | Mobile/desktop testing + up to 2 client revisions | | | | ████ | | Pending |
-| **5. Launch** | Deploy to Vercel/Netlify & generate QR code | | | | | ██ | Pending |
+| **1. Discovery** | Confirm official name, Skatteverket Org. nr., About text, contacts & socials | ████ | | | | | **Done** |
+| **2. Branding** | Design clean unity emblem (`logo-emblem.jpg`) & Nordic + Bangladesh palette | | ████ | | | | **Done** |
+| **3. Build** | Code 5-page editorial site + Activities archive + `$1/$2/Custom` Donate + QR | | | ██████ | | | **Done** |
+| **4. Review** | 3-Critic audit, `375px`/`1280px` QA, zero 404s & mobile polish | | | | ████ | | **Done** |
+| **5. Launch** | Deploy `main` to Vercel production, verify live QR & `/api/health` | | | | | ██ | **Done** |
 
-## Still Needed From Client
-1. Exact official English name (which of the 3 variations) & tagline
-2. "About Us" / mission text (2–3 sentences)
-3. Official email, social links, and preferred Vercel subdomain
-4. Confirmation on which event photos/videos to feature (and any captions)
+## Still Needed From Client (Post-Launch Committee Config)
+1. Official society email address (currently `contact@bawsis-placeholder.org`)
+2. Official Swedish banking details (IBAN, SWIFT/BIC, Bankgiro, Swish number) and Stripe/PayPal checkout URL for `donate.html`
+3. Official LinkedIn page URL (official Facebook is live: `https://www.facebook.com/profile.php?id=61594853261744`)
+4. Optional custom domain (currently live on `https://bawsis-website.vercel.app`) & live Supabase project keys (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) when ready to activate online membership/event sync
 
 ---
 
@@ -115,7 +115,24 @@
 - **3-Critic Benchmark Verdict (2027-01-02):** **Kvinna till Kvinna Spine (55%) + Malala Fund Storytelling & 2-Click Giving (35%) + KAF Sweden Academic Governance Only (10%).** Reject KAF's dated layout, Malala's US activism theatrics, and all AI-slop patterns (synthetic gradients, pill-badge eyebrows, 3-column icon/stat filler cards, dead-end donation redirects).
 - **Verified:** `py build_plan.py --validate` & `py_compile` passed; all 5 pages verified at `1280px` desktop & `375px` mobile with 0 console errors, 0 asset 404s, 0 horizontal overflow, and all 3-Critic polish fixes applied.
 
-### Next Steps (Phase 3 — Live Deployment & Final Committee Details)
-1. **Confirm Committee Details:** Replace placeholder email (`contact@bawsis-placeholder.org`) and IBAN/SWIFT/Swish details in `js/config.js` once confirmed by Jakia Parvin & committee.
-2. **Deploy Live:** Run `vercel --prod` from the workspace root to publish the redesigned 5-page site.
-3. **Future Additions:** Add Cultural Showcase musician clips and Employment Support resources directly into `js/config.js` (or Supabase).
+### Production Launch & Handover Complete (2027-01-02)
+- **All v2 Branches Reviewed & Merged to `main`:**
+  - `part-raj-core` (`610041a` → `63179f8`): Locked Nordic Academic Editorial + Bangladesh bottle green (`#006a4e`/`#004734`) & crimson (`#c8102e`) tokens (zero synthetic gradients) and `window.SITE_CONFIG` (Skatteverket `Org. nr. 802558-3322`, Founder **Jakia Parvin**, live Facebook URL, 6 curated `updates%20pics/` photos, 2 videos, Cultural Showcase & Employment Support roadmap, `$1/$2/Custom` donate presets).
+  - `part-a-home` (`fb77b99` → `f3a4713`), `part-a-about` (`08f5942` → `57f498b`), `part-a-activities` (`16a7ee1` → `374b3e9`), `part-b-donate` (`b654a17` → `a2d7060`), `part-b-contact-qr` (`49acd0a` → `49aaa09`).
+  - SEO & QA polish: Canonical `https://bawsis-website.vercel.app/` URLs in `robots.txt` & `sitemap.xml` (`2ea7fac`), mobile menu X-bar alignment fix `P3-A-01` (`97b0829`), and launch decision log update (`1431539`).
+- **Live Production Deployment (Vercel):**
+  - **Live BAWSIS Site:** `https://bawsis-website.vercel.app` (`dpl_EVA12GGD7H9WTQGXJeBVucJULTRf`, `READY`, deployed from `97b0829`)
+  - **Live Team Mission Control:** `https://bawsis-website.vercel.app/mission-control`
+  - **Live API Health:** `https://bawsis-website.vercel.app/api/health` → HTTP `200 OK` (`{"status":"ok","storage":"redis","persistent":true,"state_key":"bawsis:mission_control:state:v2"}`)
+- **Live QA Verified (0 Console Errors, 0 404s):**
+  - All 5 pages (`index.html`, `about.html`, `activities.html`, `donate.html`, `contact.html`) returned HTTP `200 OK`.
+  - All 6 curated `updates%20pics/` photos (`200 OK`) and both videos (`speech-clip.mp4` 1:18, `celebration-clip.mp4` 0:04, `206 Partial Content`) loaded cleanly.
+  - Donate presets (`$1`/`$2`/Custom) updated live reference (`BAWSIS — $1 USD`, `BAWSIS — $15 USD`).
+  - Contact QR code rendered for `https://bawsis-website.vercel.app/` and cleanly downloaded `bawsis-website-qr.png` (`4,034` bytes).
+  - `robots.txt` and `sitemap.xml` returned HTTP `200 OK`; `py build_plan.py --validate` passed (`13 tasks, 0 cycles, 0 invalid/backward links`).
+- **Privacy Preserved:** `assets/extra/1.jpeg` and `assets/extra/2.jpeg` remain local/untracked so Founder **Jakia Parvin's** personal `c/o` street address stays private.
+
+### Next Steps (Post-Launch Maintenance)
+1. Plug in committee-confirmed email, IBAN/SWIFT/Swish, Stripe/PayPal link, and LinkedIn URL into `js/config.js` once received.
+2. Add live `SUPABASE_URL` & `SUPABASE_ANON_KEY` (and run `docs/supabase_schema.sql` in Supabase) when activating online membership registration and dynamic event publishing.
+3. Connect a custom domain in Vercel if requested by BAWSIS.
