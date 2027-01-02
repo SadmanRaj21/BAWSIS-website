@@ -156,7 +156,7 @@ textarea {
   display: inline-block;
   width: 1.75rem;
   height: 2px;
-  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent-red) 100%);
+  background-color: var(--color-primary);
   flex-shrink: 0;
 }
 
