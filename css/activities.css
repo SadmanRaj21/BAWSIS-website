@@ -194,6 +194,7 @@
 .activities__video-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
   display: flex;
   flex-direction: column;
 }
@@ -236,6 +237,7 @@
   padding: var(--space-2xl);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-accent-gold);
   border-left: 3px solid var(--color-primary);
   display: flex;
   flex-direction: column;
@@ -318,11 +320,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.25rem;
-  height: 2.25rem;
+  min-width: var(--space-xl);
+  height: var(--space-xl);
   padding: 0 var(--space-xs);
   border-radius: var(--radius-xs);
-  border: 1px solid rgba(250, 248, 243, 0.3);
+  border: 1px solid var(--color-accent-gold);
   background-color: transparent;
   color: var(--color-text-inverse);
   font-size: var(--font-size-lg);
@@ -381,12 +383,20 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
+  .activities__photo-card {
+    height: 100%;
+  }
+
   .activities__photo-card--featured {
     grid-column: span 4;
   }
 
   .activities__photo-card:nth-child(2) {
     grid-column: span 2;
+  }
+
+  .activities__photo-card:nth-child(2) .activities__photo-trigger {
+    min-height: 0;
   }
 
   .activities__photo-card:nth-child(2) .activities__photo-img {
