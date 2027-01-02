@@ -1,5 +1,5 @@
 /**
- * BAWSIS — About, Founder Spotlight, Official Charter & Future Roadmap Renderer
+ * BAWSIS — About, Skatteverket Governance, Founder Spotlight & Roadmap Renderer
  * Populates #about and #future-roadmap exclusively from window.SITE_CONFIG.
  */
 (function () {
@@ -21,10 +21,31 @@
     return num < 10 ? "0" + num : String(num);
   }
 
+  function findNavItem(config, pageId) {
+    var navItems = Array.isArray(config && config.navigation) ? config.navigation : [];
+    for (var i = 0; i < navItems.length; i += 1) {
+      if (navItems[i] && navItems[i].pageId === pageId) {
+        return navItems[i];
+      }
+    }
+    return null;
+  }
+
+  function addGovernanceRow(list, label, value) {
+    if (!value) {
+      return;
+    }
+    var row = createEl("div", "about__governance-row");
+    row.appendChild(createEl("dt", "about__governance-label", label));
+    row.appendChild(createEl("dd", "about__governance-value", value));
+    list.appendChild(row);
+  }
+
   function renderAbout(config) {
     var section = document.getElementById("about");
     var about = config && config.about;
     var org = (config && config.organization) || {};
+    var contact = (config && config.contact) || {};
     if (!section || !about) {
       return;
     }
@@ -33,7 +54,7 @@
     var headingId = "about-heading";
     section.setAttribute("aria-labelledby", headingId);
 
-    /* Page Banner */
+    /* Editorial Page Banner */
     var banner = createEl("div", "page-banner");
     var bannerInner = createEl("div", "page-banner__inner");
     if (about.eyebrow) {
@@ -52,7 +73,7 @@
 
     var container = createEl("div", "about__container");
 
-    /* Mission + Institutional Seal Spread */
+    /* Mission + Skatteverket Governance Dossier */
     var spread = createEl("div", "about__spread");
 
     var missionCol = createEl("div", "about__mission-col");
@@ -77,20 +98,21 @@
       sealMeta.appendChild(createEl("p", "about__seal-name", org.shortName));
     }
     if (org.orgNumber) {
-      sealMeta.appendChild(createEl("p", "about__seal-org", "Org. nr. " + org.orgNumber));
+      sealMeta.appendChild(createEl("p", "about__seal-org", org.orgNumber));
     }
     sealTop.appendChild(sealMeta);
     sealBox.appendChild(sealTop);
 
-    var legalDetails = [
-      org.name,
-      org.legalForm,
-      org.registryAuthority ? "Registered with " + org.registryAuthority + (org.registeredDate ? " (" + org.registeredDate + ")" : "") : "",
-      org.location
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    sealBox.appendChild(createEl("p", "about__seal-legal", legalDetails));
+    var govList = createEl("dl", "about__governance-list");
+    addGovernanceRow(govList, org.shortName || "Association", org.name);
+    addGovernanceRow(govList, "Legal Form", org.legalForm);
+    addGovernanceRow(
+      govList,
+      "Registry",
+      [org.registryAuthority, org.registeredDate].filter(Boolean).join(" · ")
+    );
+    addGovernanceRow(govList, "Location", org.location);
+    sealBox.appendChild(govList);
     spread.appendChild(sealBox);
 
     container.appendChild(spread);
@@ -98,38 +120,41 @@
     /* Founder Spotlight — Jakia Parvin */
     if (org.founder) {
       var founder = org.founder;
-      var founderSpread = createEl("article", "founder-spread");
+      var founderSpread = createEl("article", "about-founder");
       if (founder.photo) {
-        var fig = createEl("figure", "founder-spread__media");
-        var img = createEl("img", "founder-spread__photo");
+        var fig = createEl("figure", "about-founder__media");
+        var img = createEl("img", "about-founder__photo");
         img.src = founder.photo;
         img.alt = founder.photoAlt || founder.name || "";
         img.loading = "lazy";
+        img.decoding = "async";
         fig.appendChild(img);
         founderSpread.appendChild(fig);
       }
 
-      var fBody = createEl("div", "founder-spread__body");
-      fBody.appendChild(createEl("span", "editorial-kicker", founder.role || "Founder"));
+      var fBody = createEl("div", "about-founder__body");
+      if (founder.role) {
+        fBody.appendChild(createEl("span", "editorial-kicker", founder.role));
+      }
       if (founder.quote) {
-        fBody.appendChild(createEl("blockquote", "founder-spread__quote", "\u201C" + founder.quote + "\u201D"));
+        fBody.appendChild(createEl("blockquote", "about-founder__quote", "\u201C" + founder.quote + "\u201D"));
       }
       if (founder.bio) {
-        fBody.appendChild(createEl("p", "founder-spread__bio", founder.bio));
+        fBody.appendChild(createEl("p", "about-founder__bio", founder.bio));
       }
-      var sig = createEl("div", "founder-spread__signature");
+      var sig = createEl("div", "about-founder__signature");
       if (founder.name) {
-        sig.appendChild(createEl("span", "founder-spread__name", founder.name));
+        sig.appendChild(createEl("span", "about-founder__name", founder.name));
       }
       if (founder.role) {
-        sig.appendChild(createEl("span", "founder-spread__role", founder.role));
+        sig.appendChild(createEl("span", "about-founder__role", founder.role));
       }
       fBody.appendChild(sig);
       founderSpread.appendChild(fBody);
       container.appendChild(founderSpread);
     }
 
-    /* Official Chartered Aims (from Stadgar) */
+    /* Official Chartered Aims (all 10 from Stadgar Section 3) */
     if (Array.isArray(about.aims) && about.aims.length > 0) {
       var charterBlock = createEl("div", "charter-block");
       var charterHeader = createEl("div", "charter-block__header");
@@ -150,7 +175,7 @@
       });
       charterBlock.appendChild(aimsList);
 
-      /* Principles + Free Membership Split */
+      /* 5 Guiding Principles + Free Membership Split */
       var principlesGrid = createEl("div", "principles-grid");
 
       if (Array.isArray(about.principles) && about.principles.length > 0) {
@@ -158,9 +183,12 @@
         if (about.principlesHeading) {
           pCol.appendChild(createEl("h3", "about__section-title", about.principlesHeading));
         }
-        var pList = createEl("ul", "principles-list");
-        about.principles.forEach(function (p) {
-          pList.appendChild(createEl("li", "principles-list__item", p));
+        var pList = createEl("ol", "principles-list");
+        about.principles.forEach(function (p, idx) {
+          var item = createEl("li", "principles-list__item");
+          item.appendChild(createEl("span", "principles-list__num", formatIndex(idx)));
+          item.appendChild(createEl("span", "", p));
+          pList.appendChild(item);
         });
         pCol.appendChild(pList);
         principlesGrid.appendChild(pCol);
@@ -174,9 +202,14 @@
         if (about.membershipText) {
           mBox.appendChild(createEl("p", "membership-callout__text", about.membershipText));
         }
-        var joinBtn = createEl("a", "editorial-btn editorial-btn--crimson", "Connect & Join BAWSIS");
-        joinBtn.href = "contact.html";
-        mBox.appendChild(joinBtn);
+        var contactNav = findNavItem(config, "contact");
+        var ctaLabel = contact.eyebrow || (contactNav && contactNav.label);
+        var ctaHref = (contactNav && contactNav.href) || "contact.html";
+        if (ctaLabel) {
+          var joinBtn = createEl("a", "editorial-btn editorial-btn--crimson", ctaLabel);
+          joinBtn.href = ctaHref;
+          mBox.appendChild(joinBtn);
+        }
         principlesGrid.appendChild(mBox);
       }
 

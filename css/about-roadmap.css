@@ -1,6 +1,8 @@
 /* ==========================================================================
-   BAWSIS — About, Founder Spotlight, Charter & Editorial Roadmap Ledger
-   Strictly consumes tokens from css/variables.css.
+   BAWSIS — About, Skatteverket Governance, Founder Spotlight & Roadmap Ledger
+   3-Critic Formula: Kvinna till Kvinna (55%) + Malala Fund (35%) + KAF (10%).
+   Zero synthetic gradients, zero pill eyebrows, zero 3-column stat filler.
+   Strictly consumes CSS custom properties (var(--*)) from css/variables.css.
    ========================================================================== */
 
 #about,
@@ -22,7 +24,7 @@
 .page-banner__inner {
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--space-2xl) var(--container-pad) var(--space-2xl);
+  padding: var(--space-2xl) var(--container-pad);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -58,7 +60,7 @@
   gap: var(--space-3xl);
 }
 
-/* Mission + Seal Editorial Spread */
+/* Mission + Skatteverket Governance Dossier Spread */
 .about__spread {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -92,11 +94,12 @@
 .about__seal-box {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-md);
+  gap: var(--space-lg);
   padding: var(--space-xl);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-accent-gold);
+  box-shadow: var(--shadow-sm);
 }
 
 .about__seal-top {
@@ -106,20 +109,21 @@
 }
 
 .about__seal-img {
-  width: 6.5rem;
-  height: 6.5rem;
+  width: var(--space-3xl);
+  height: var(--space-3xl);
   border-radius: var(--radius-full);
   background-color: var(--color-surface);
   border: 2px solid var(--color-accent-gold);
   object-fit: cover;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
   flex-shrink: 0;
 }
 
 .about__seal-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: var(--space-2xs);
+  min-width: 0;
 }
 
 .about__seal-name {
@@ -135,17 +139,49 @@
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--color-accent-red);
+  letter-spacing: 0.04em;
 }
 
-.about__seal-legal {
+/* KAF Governance Metadata Ledger */
+.about__governance-list {
   margin: 0;
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
+  padding: var(--space-md) 0 0;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.about__governance-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-surface-muted);
+}
+
+.about__governance-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.about__governance-label {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
   color: var(--color-text-muted);
 }
 
+.about__governance-value {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary-dark);
+}
+
 /* Founder Spotlight — Jakia Parvin */
-.founder-spread {
+.about-founder {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2xl);
@@ -154,28 +190,31 @@
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-left: 3px solid var(--color-accent-red);
+  box-shadow: var(--shadow-sm);
 }
 
-.founder-spread__media {
+.about-founder__media {
   margin: 0;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: var(--space-xs);
 }
 
-.founder-spread__photo {
+.about-founder__photo {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: center 20%;
-  border: 1px solid var(--color-border);
 }
 
-.founder-spread__body {
+.about-founder__body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-md);
 }
 
-.founder-spread__quote {
+.about-founder__quote {
   margin: 0;
   font-family: var(--font-heading);
   font-size: var(--font-size-2xl);
@@ -185,30 +224,30 @@
   color: var(--color-primary-dark);
 }
 
-.founder-spread__bio {
+.about-founder__bio {
   margin: 0;
   font-size: var(--font-size-base);
   line-height: var(--line-height-relaxed);
   color: var(--color-text-muted);
 }
 
-.founder-spread__signature {
+.about-founder__signature {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: var(--space-2xs);
   padding-top: var(--space-sm);
   border-top: 1px solid var(--color-border);
   width: 100%;
 }
 
-.founder-spread__name {
+.about-founder__name {
   font-family: var(--font-heading);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-primary-dark);
 }
 
-.founder-spread__role {
+.about-founder__role {
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--color-accent-red);
@@ -216,7 +255,7 @@
   text-transform: uppercase;
 }
 
-/* Official Aims & Principles (Charter Section) */
+/* Official Stadgar Aims (10 Chartered Objectives) */
 .charter-block {
   display: flex;
   flex-direction: column;
@@ -249,7 +288,7 @@
 
 .charter-aims__item {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-columns: var(--space-xl) minmax(0, 1fr);
   gap: var(--space-sm);
   padding: var(--space-sm) 0;
   border-bottom: 1px solid var(--color-border);
@@ -268,7 +307,7 @@
   color: var(--color-text);
 }
 
-/* Principles & Free Membership Split */
+/* 5 Guiding Principles & Free Membership Split */
 .principles-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -286,30 +325,31 @@
 }
 
 .principles-list__item {
-  position: relative;
-  padding-left: 1.25rem;
+  display: grid;
+  grid-template-columns: var(--space-lg) minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: baseline;
   font-size: var(--font-size-base);
   color: var(--color-text);
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--color-surface-muted);
 }
 
-.principles-list__item::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.65rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-full);
-  background-color: var(--color-primary);
+.principles-list__num {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
 }
 
 .membership-callout {
   padding: var(--space-xl);
   background-color: var(--color-primary-dark);
+  border-top: 3px solid var(--color-accent-gold);
   color: var(--color-text-inverse);
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: flex-start;
   gap: var(--space-md);
 }
 
@@ -329,7 +369,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Future Roadmap — Editorial Ledger (#future-roadmap)
+   Future Roadmap — Horizontal Editorial Ledger (#future-roadmap)
    -------------------------------------------------------------------------- */
 #future-roadmap {
   background-color: var(--color-surface);
@@ -374,7 +414,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--color-border-strong);
+  border-top: 2px solid var(--color-primary-dark);
 }
 
 .roadmap__row {
@@ -400,12 +440,13 @@
 
 .roadmap__phase {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.2rem 0.55rem;
+  padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
   color: var(--color-primary-dark);
 }
 
@@ -437,11 +478,11 @@
   }
 
   .principles-grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   }
 
   .roadmap__row {
-    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-columns: 11.5rem minmax(0, 1fr) minmax(0, 1.35fr);
     gap: var(--space-xl);
     padding: var(--space-xl) 0;
   }
@@ -449,12 +490,12 @@
 
 @media (min-width: 1024px) {
   .about__spread {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     gap: var(--space-3xl);
   }
 
-  .founder-spread {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  .about-founder {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
     gap: var(--space-3xl);
     padding: var(--space-2xl);
   }
