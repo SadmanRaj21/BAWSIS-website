@@ -113,13 +113,14 @@
 .site-header__toggle-bar {
   display: block;
   width: var(--space-md);
-  height: 1.5px;
+  height: 2px;
   background-color: currentColor;
+  transform-origin: center;
   transition: transform var(--transition-fast), opacity var(--transition-fast);
 }
 
 .site-header__toggle[aria-expanded="true"] .site-header__toggle-bar:nth-child(1) {
-  transform: translateY(5.5px) rotate(45deg);
+  transform: translateY(6px) rotate(45deg);
 }
 
 .site-header__toggle[aria-expanded="true"] .site-header__toggle-bar:nth-child(2) {
@@ -127,7 +128,7 @@
 }
 
 .site-header__toggle[aria-expanded="true"] .site-header__toggle-bar:nth-child(3) {
-  transform: translateY(-5.5px) rotate(-45deg);
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 /* Navigation */
