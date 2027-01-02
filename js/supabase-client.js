@@ -54,16 +54,20 @@
     return true;
   }
 
-  function deriveMediaFolder(activities) {
-    if (!activities || !Array.isArray(activities.photos) || activities.photos.length === 0) {
+  function deriveMediaFolderFromPhotos(photos) {
+    if (!Array.isArray(photos) || photos.length === 0) {
       return "";
     }
-    const firstSrc = activities.photos[0] && typeof activities.photos[0].src === "string"
-      ? activities.photos[0].src
+    const firstSrc = photos[0] && typeof photos[0].src === "string"
+      ? photos[0].src
       : "";
-    const idx = firstSrc.lastIndexOf("/photos/");
-    if (idx > 0) {
-      return firstSrc.slice(0, idx);
+    const idxPhotos = firstSrc.lastIndexOf("/photos/");
+    if (idxPhotos > 0) {
+      return firstSrc.slice(0, idxPhotos);
+    }
+    const idxUpdates = firstSrc.lastIndexOf("/updates%20pics/");
+    if (idxUpdates > 0) {
+      return firstSrc.slice(0, idxUpdates);
     }
     const lastSlash = firstSrc.lastIndexOf("/");
     return lastSlash > 0 ? firstSrc.slice(0, lastSlash) : "";
@@ -74,6 +78,20 @@
     const activities = config.activities;
     if (!activities || typeof activities !== "object") {
       return [];
+    }
+
+    if (Array.isArray(activities.entries) && activities.entries.length > 0) {
+      return activities.entries.map(function mapEntry(entry, idx) {
+        return {
+          id: typeof entry.id === "string" && entry.id ? entry.id : "site-config-entry-" + idx,
+          title: typeof entry.title === "string" ? entry.title : "",
+          event_date: typeof entry.date === "string" ? entry.date : "",
+          summary: typeof entry.summary === "string" ? entry.summary : "",
+          media_folder: deriveMediaFolderFromPhotos(entry.photos),
+          published: true,
+          source: "site-config"
+        };
+      });
     }
 
     const featured = activities.featuredEvent;
@@ -87,7 +105,7 @@
         title: typeof featured.title === "string" ? featured.title : "",
         event_date: typeof featured.date === "string" ? featured.date : "",
         summary: typeof featured.summary === "string" ? featured.summary : "",
-        media_folder: deriveMediaFolder(activities),
+        media_folder: deriveMediaFolderFromPhotos(activities.photos),
         published: true,
         source: "site-config"
       }

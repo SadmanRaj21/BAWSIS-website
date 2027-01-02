@@ -548,6 +548,49 @@
     return el;
   }
 
+  function copyToClipboard(text, onDone) {
+    function fallbackCopy() {
+      if (typeof globalScope.document === "undefined" || !globalScope.document.body) {
+        return false;
+      }
+      const area = globalScope.document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      globalScope.document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = globalScope.document.execCommand("copy");
+      } catch (_err) {
+        ok = false;
+      }
+      globalScope.document.body.removeChild(area);
+      return ok;
+    }
+
+    if (globalScope.navigator && globalScope.navigator.clipboard && typeof globalScope.navigator.clipboard.writeText === "function") {
+      globalScope.navigator.clipboard.writeText(text).then(
+        function () {
+          if (typeof onDone === "function") {
+            onDone();
+          }
+        },
+        function () {
+          if (fallbackCopy() && typeof onDone === "function") {
+            onDone();
+          }
+        }
+      );
+      return;
+    }
+
+    if (fallbackCopy() && typeof onDone === "function") {
+      onDone();
+    }
+  }
+
   function triggerCanvasDownload(canvas, filename) {
     const safeName = typeof filename === "string" && filename.trim() ? filename.trim() : "qr-code.png";
     const dataUrl = canvas.toDataURL("image/png");
@@ -637,10 +680,7 @@
     if (socials.length > 0) {
       const row = createEl("div", "contact-ledger__row");
       row.appendChild(createEl("span", "contact-ledger__label", "Social Channels"));
-      const socialWrap = createEl("div");
-      socialWrap.style.display = "flex";
-      socialWrap.style.flexWrap = "wrap";
-      socialWrap.style.gap = "var(--space-sm)";
+      const socialWrap = createEl("div", "contact-social-links");
       socials.forEach(function (item) {
         if (!item || !item.label) {
           return;
@@ -723,14 +763,12 @@
     );
     copyBtn.type = "button";
     copyBtn.addEventListener("click", function () {
-      if (globalScope.navigator && globalScope.navigator.clipboard) {
-        globalScope.navigator.clipboard.writeText(liveUrl).then(function () {
-          copyBtn.textContent = qrConfig.copiedLabel || "Link Copied";
-          setTimeout(function () {
-            copyBtn.textContent = qrConfig.copyLabel || "Copy Website Link";
-          }, 1800);
-        });
-      }
+      copyToClipboard(liveUrl, function () {
+        copyBtn.textContent = qrConfig.copiedLabel || "Link Copied";
+        globalScope.setTimeout(function () {
+          copyBtn.textContent = qrConfig.copyLabel || "Copy Website Link";
+        }, 1800);
+      });
     });
     actions.appendChild(copyBtn);
     qrCard.appendChild(actions);
@@ -789,9 +827,15 @@
       brandCol.appendChild(createEl("p", "footer-tagline", org.tagline));
     }
     if (org.orgNumber) {
-      brandCol.appendChild(
-        createEl("p", "footer-legal-line", "Skatteverket Org. nr. " + org.orgNumber + " · Ideell förening")
-      );
+      const legalParts = [];
+      if (org.registryAuthority) {
+        legalParts.push(org.registryAuthority);
+      }
+      legalParts.push("Org. nr. " + org.orgNumber);
+      if (org.legalForm) {
+        legalParts.push(org.legalForm);
+      }
+      brandCol.appendChild(createEl("p", "footer-legal-line", legalParts.join(" · ")));
     }
     grid.appendChild(brandCol);
 
