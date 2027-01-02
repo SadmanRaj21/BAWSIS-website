@@ -1,10 +1,13 @@
 /**
- * BAWSIS — Editorial Masthead, Asymmetric Hero & Home Sections Renderer
+ * BAWSIS — 3-Critic Editorial Masthead, Hero & Home Sections Renderer
  * Populates #site-header (all pages) plus #hero, #home-manifesto, #home-founder,
  * #home-pillars, and #home-spotlight exclusively from window.SITE_CONFIG.
  */
 (function () {
   "use strict";
+
+  var FOUNDER_PORTRAIT_FALLBACK =
+    "assets/extra/You%20can%20put%20on%20this%20photo%20on%20the%20logo%20%20please%20!.jpeg";
 
   function createEl(tag, className, text) {
     var el = document.createElement(tag);
@@ -34,6 +37,16 @@
     return (document.body && document.body.getAttribute("data-page")) || "home";
   }
 
+  function findNavItem(config, pageId) {
+    var navItems = Array.isArray(config && config.navigation) ? config.navigation : [];
+    for (var i = 0; i < navItems.length; i += 1) {
+      if (navItems[i] && navItems[i].pageId === pageId) {
+        return navItems[i];
+      }
+    }
+    return null;
+  }
+
   function renderHeader(config) {
     var header = document.getElementById("site-header");
     if (!header || !config) {
@@ -43,6 +56,7 @@
     var org = config.organization || {};
     var navItems = Array.isArray(config.navigation) ? config.navigation : [];
     var currentPage = getCurrentPageId();
+    var homeNav = findNavItem(config, "home");
 
     header.innerHTML = "";
     header.appendChild(createHeritageRule());
@@ -51,9 +65,9 @@
 
     /* Brand */
     var brand = createEl("a", "site-header__brand");
-    brand.href = "index.html";
+    brand.href = (homeNav && homeNav.href) || "index.html";
     if (org.name) {
-      brand.setAttribute("aria-label", org.shortName + " — " + org.name);
+      brand.setAttribute("aria-label", org.shortName ? org.shortName + " — " + org.name : org.name);
     }
 
     if (org.logoPath) {
@@ -81,7 +95,7 @@
     toggle.type = "button";
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-controls", navId);
-    toggle.setAttribute("aria-label", "Toggle navigation menu");
+    toggle.setAttribute("aria-label", org.shortName ? org.shortName + " navigation" : "Toggle navigation");
 
     for (var i = 0; i < 3; i += 1) {
       var bar = createEl("span", "site-header__toggle-bar");
@@ -94,7 +108,7 @@
     var nav = createEl("nav", "site-header__nav");
     nav.id = navId;
     nav.setAttribute("data-open", "false");
-    nav.setAttribute("aria-label", "Primary Navigation");
+    nav.setAttribute("aria-label", org.shortName || "Primary");
 
     var list = createEl("ul", "site-header__nav-list");
     navItems.forEach(function (item) {
@@ -102,7 +116,11 @@
         return;
       }
       var li = createEl("li", "site-header__nav-item");
-      var link = createEl("a", "site-header__nav-link", item.label);
+      var linkClass = "site-header__nav-link";
+      if (item.pageId === "donate") {
+        linkClass += " site-header__nav-link--donate";
+      }
+      var link = createEl("a", linkClass, item.label);
       link.href = item.href;
       if (item.pageId && item.pageId === currentPage) {
         link.setAttribute("aria-current", "page");
@@ -179,7 +197,7 @@
 
     var actions = createEl("div", "hero__actions");
     if (hero.primaryCta && hero.primaryCta.label && hero.primaryCta.href) {
-      var primary = createEl("a", "editorial-btn editorial-btn--primary", hero.primaryCta.label);
+      var primary = createEl("a", "editorial-btn editorial-btn--crimson", hero.primaryCta.label);
       primary.href = hero.primaryCta.href;
       actions.appendChild(primary);
     }
@@ -250,21 +268,21 @@
     }
 
     if (Array.isArray(data.facts) && data.facts.length > 0) {
-      var list = createEl("ul", "manifesto__facts");
+      var ledger = createEl("dl", "manifesto__ledger");
       data.facts.forEach(function (fact) {
         if (!fact) {
           return;
         }
-        var li = createEl("li", "manifesto__fact");
+        var row = createEl("div", "manifesto__ledger-row");
         if (fact.label) {
-          li.appendChild(createEl("span", "manifesto__fact-label", fact.label));
+          row.appendChild(createEl("dt", "manifesto__fact-label", fact.label));
         }
         if (fact.value) {
-          li.appendChild(createEl("span", "manifesto__fact-value", fact.value));
+          row.appendChild(createEl("dd", "manifesto__fact-value", fact.value));
         }
-        list.appendChild(li);
+        ledger.appendChild(row);
       });
-      container.appendChild(list);
+      container.appendChild(ledger);
     }
 
     section.appendChild(container);
@@ -272,27 +290,46 @@
 
   function renderHomeFounder(config) {
     var section = document.getElementById("home-founder");
-    var founder = config && config.organization && config.organization.founder;
+    var org = config && config.organization;
+    var founder = org && org.founder;
     if (!section || !founder) {
       return;
     }
 
     section.innerHTML = "";
-    var container = createEl("div", "about__container");
+    var container = createEl("div", "founder__container");
     var spread = createEl("div", "founder-spread");
 
-    if (founder.photo) {
-      var fig = createEl("figure", "founder-spread__media");
-      var img = createEl("img", "founder-spread__photo");
-      img.src = founder.photo;
-      img.alt = founder.photoAlt || founder.name || "";
-      img.loading = "lazy";
-      fig.appendChild(img);
-      spread.appendChild(fig);
+    /* Prominent Founder Portrait from assets/extra/ (with config override & safe fallback) */
+    var portraitSrc = founder.portraitPhoto || founder.portrait || FOUNDER_PORTRAIT_FALLBACK;
+    var fig = createEl("figure", "founder-spread__media");
+    var img = createEl("img", "founder-spread__photo");
+    img.src = portraitSrc;
+    img.alt = founder.photoAlt || founder.name || "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    if (founder.photo && founder.photo !== portraitSrc) {
+      img.addEventListener("error", function onErr() {
+        img.removeEventListener("error", onErr);
+        img.src = founder.photo;
+      });
     }
+    fig.appendChild(img);
+
+    var cap = createEl("figcaption", "founder-spread__caption");
+    if (founder.name) {
+      cap.appendChild(createEl("span", "founder-spread__caption-name", founder.name));
+    }
+    if (org.location) {
+      cap.appendChild(createEl("span", "founder-spread__caption-meta", org.location));
+    }
+    fig.appendChild(cap);
+    spread.appendChild(fig);
 
     var body = createEl("div", "founder-spread__body");
-    body.appendChild(createEl("span", "editorial-kicker", founder.role || "Founder"));
+    if (founder.role) {
+      body.appendChild(createEl("span", "editorial-kicker", founder.role));
+    }
     if (founder.quote) {
       body.appendChild(createEl("blockquote", "founder-spread__quote", "\u201C" + founder.quote + "\u201D"));
     }
@@ -309,9 +346,13 @@
     }
     body.appendChild(sig);
 
-    var moreLink = createEl("a", "editorial-btn editorial-btn--outline", "Read Our Full Story & Charter");
-    moreLink.href = "about.html";
-    body.appendChild(moreLink);
+    var heroPrimary = config.hero && config.hero.primaryCta;
+    var aboutNav = findNavItem(config, "about");
+    if (heroPrimary && heroPrimary.label && heroPrimary.href) {
+      var moreLink = createEl("a", "editorial-btn editorial-btn--outline", heroPrimary.label);
+      moreLink.href = (aboutNav && aboutNav.href) || heroPrimary.href;
+      body.appendChild(moreLink);
+    }
 
     spread.appendChild(body);
     container.appendChild(spread);
@@ -335,24 +376,29 @@
     if (about.heading) {
       header.appendChild(createEl("h2", "home-pillars__heading", about.heading));
     }
+    if (about.subtitle) {
+      header.appendChild(createEl("p", "home-pillars__subtitle", about.subtitle));
+    }
     container.appendChild(header);
 
-    var grid = createEl("ol", "home-pillars__grid");
+    var list = createEl("ol", "home-pillars__list");
     about.pillars.forEach(function (pillar, idx) {
       if (!pillar) {
         return;
       }
       var li = createEl("li", "home-pillars__item");
       li.appendChild(createEl("span", "home-pillars__num", formatIndex(idx)));
+      var itemBody = createEl("div", "home-pillars__item-body");
       if (pillar.title) {
-        li.appendChild(createEl("h3", "home-pillars__title", pillar.title));
+        itemBody.appendChild(createEl("h3", "home-pillars__title", pillar.title));
       }
       if (pillar.description) {
-        li.appendChild(createEl("p", "home-pillars__desc", pillar.description));
+        itemBody.appendChild(createEl("p", "home-pillars__desc", pillar.description));
       }
-      grid.appendChild(li);
+      li.appendChild(itemBody);
+      list.appendChild(li);
     });
-    container.appendChild(grid);
+    container.appendChild(list);
     section.appendChild(container);
   }
 
@@ -379,9 +425,12 @@
     }
     top.appendChild(header);
 
-    var donateCta = createEl("a", "editorial-btn editorial-btn--crimson", "Support & Sponsor BAWSIS");
-    donateCta.href = "donate.html";
-    top.appendChild(donateCta);
+    var donateNav = findNavItem(config, "donate");
+    if (donateNav && donateNav.label && donateNav.href) {
+      var donateCta = createEl("a", "editorial-btn editorial-btn--crimson", donateNav.label);
+      donateCta.href = donateNav.href;
+      top.appendChild(donateCta);
+    }
     container.appendChild(top);
 
     var spread = createEl("article", "spotlight__spread");
