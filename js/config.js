@@ -1,7 +1,7 @@
 /**
  * BAWSIS Site Configuration — Single Source of Truth for Copy, Navigation & Media
  * Official Skatteverket Registration: Org. nr. 802558-3322 (Ideell förening)
- * All UI sections across all 4 pages render exclusively from window.SITE_CONFIG.
+ * All UI sections across all 5 pages render exclusively from window.SITE_CONFIG.
  * Note: Only public SUPABASE_ANON_KEY may ever be placed here; never a service role key.
  */
 window.SITE_CONFIG = {
